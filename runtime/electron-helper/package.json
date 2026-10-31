@@ -1,0 +1,7 @@
+{
+  "name": "dsh-pet-dshwe-electron-helper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "dsh-pet-dshwe desktop helper — Electron transparent overlay window",
+  "main": "main.js"
+}

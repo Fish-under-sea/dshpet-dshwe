@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-10-30T10:53:57.471Z",
+  "package": {
+    "name": "dsh-pet-dshwe",
+    "version": "0.3.8",
+    "main": "lib/index.js",
+    "clientExport": "./lib/client.js",
+    "bin": {
+      "dsh-pet-dshwe-standalone": "lib/standalone.js"
+    },
+    "license": "MIT"
+  },
+  "artifact": {
+    "file": "dsh-pet-dshwe-0.3.8.tgz",
+    "repoRelativePath": "repo-dsh-pet-dshwe/artifacts/dsh-pet-dshwe-0.3.8.tgz",
+    "contentType": "application/gzip",
+    "bytes": 64683852,
+    "sha256": "51c3798dbb74fa7e54eee754c17d018f3c8d71f795576e8352126b2ed123ff9f"
+  },
+  "compatibility": {
+    "node": ">=22.12.0",
+    "dsh": {
+      "rangeHint": ">=0.2.1-rc.2（已声明 compatible：0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.2-alpha.2）",
+      "declared": {
+        "0.2.1-rc.2": "compatible",
+        "0.2.1-rc.3": "compatible",
+        "0.2.2-alpha.2": "compatible"
+      }
+    },
+    "peerDependencies": {
+      "@deepseek-ai/cordis": "^4.0.4",
+      "@deepseek-ai/dsh-agent-default-model": "^0.2.0-rc.1",
+      "@deepseek-ai/dsh-client-connection": "^0.2.0-rc.1",
+      "@deepseek-ai/dsh-client-ui-primitives": "^0.2.0-rc.1",
+      "@deepseek-ai/dsh-client-ui-slots": "^0.2.0-rc.1",
+      "@deepseek-ai/dsh-commands": "^0.2.0-rc.1",
+      "@deepseek-ai/dsh-credentials": "^0.2.0-rc.1",
+      "@deepseek-ai/dsh-home-paths": "^0.2.0-rc.1",
+      "@deepseek-ai/dsh-host-webserver": "^0.2.0-rc.1",
+      "@deepseek-ai/dsh-llm": "^0.2.0-rc.1",
+      "react": "^18.2.0",
+      "react-dom": "^18.2.0"
+    },
+    "dependencies": {
+      "@andresaya/edge-tts": "^1.9.1",
+      "@anthropic-ai/sdk": "0.135.0",
+      "@electron-internal/extract-zip": "^1.0.5",
+      "@electron/get": "^5.1.0",
+      "openai": "7.39.0",
+      "zod": "4.6.7"
+    }
+  },
+  "filesWhitelist": [
+    "lib",
+    "src",
+    "assets/webm",
+    "runtime/electron-helper",
+    "assets/fonts",
+    "assets/pic",
+    "assets/memes",
+    "assets/sound",
+    "assets/config.jsonc",
+    "assets/logo.png",
+    "scripts/ensure-electron.mjs",
+    "cordis.patch.yml",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/**/*.spec.ts",
+    "!src/**/*.spec.tsx"
+  ],
+  "checks": {
+    "releaseCheck": "pass",
+    "entryCount": 819,
+    "topLevelRoots": {
+      "LICENSE": 1,
+      "README.md": 1,
+      "README.upstream.md": 1,
+      "assets": 148,
+      "cordis.patch.yml": 1,
+      "lib": 304,
+      "package.json": 1,
+      "runtime": 31,
+      "scripts": 1,
+      "src": 330
+    }
+  },
+  "provenance": {
+    "upstreamRepo": "PC2005-cloud/dsh-pet",
+    "upstreamCommit": "3ec5f5f",
+    "forkOf": "dsh-pet"
+  },
+  "nonGoals": [
+    "未执行 npm publish",
+    "未执行 git push",
+    "未创建 git tag"
+  ]
+}

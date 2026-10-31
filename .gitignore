@@ -1,0 +1,12 @@
+node_modules/
+lib/
+dist/
+dist-app/
+*.log
+.DS_Store
+*.tgz
+*.tgz.*
+.test-cache/
+_selftest/
+.tmp/
+coverage/

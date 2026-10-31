@@ -1,0 +1,117 @@
+# dsh-pet-dshwe v0.3.8 发布说明（本地预发布产物）
+
+> 本文件由 `scripts/release.mjs` 生成于 2026-10-30T10:53:57.471Z。
+> **本轮不对外发布**：未 `npm publish`、未 `git push`、未打 tag。以下为可供下载按钮 / M4 消费的本地产物。
+
+## 产物
+
+| 项 | 值 |
+|---|---|
+| 文件名 | `dsh-pet-dshwe-0.3.8.tgz` |
+| 路径 | `repo-dsh-pet-dshwe/artifacts/dsh-pet-dshwe-0.3.8.tgz` |
+| 字节数 | 64683852 |
+| SHA-256 | `51c3798dbb74fa7e54eee754c17d018f3c8d71f795576e8352126b2ed123ff9f` |
+| 内容类型 | application/gzip |
+
+校验（任选其一）：
+
+```powershell
+Get-FileHash artifacts/dsh-pet-dshwe-0.3.8.tgz -Algorithm SHA256
+# 期望：51c3798dbb74fa7e54eee754c17d018f3c8d71f795576e8352126b2ed123ff9f
+```
+
+```bash
+sha256sum -c dsh-pet-dshwe-0.3.8.tgz.sha256
+```
+
+## 安装
+
+```bash
+# 方式一：本地 tgz 直接装进隔离目录（--config.node-linker=hoisted = DSH profile 实际配置）
+pnpm add file:./dsh-pet-dshwe-0.3.8.tgz --config.node-linker=hoisted
+
+# 方式二：GitHub Release 资产（tag 建好后）
+pnpm add https://github.com/Fish-under-sea/dsh-pet-dshwe/releases/download/v0.3.8/dsh-pet-dshwe-0.3.8.tgz --config.node-linker=hoisted
+```
+
+装入后由 DSH 依据包内 `cordis.patch.yml`（`dsh.bundle.patch`）自动进层栈；宿主入口 `lib/index.js`，浏览器半侧 `./lib/client.js`。
+
+## 兼容矩阵
+
+| 维度 | 要求 |
+|---|---|
+| Node.js | `>=22.12.0` |
+| DSH 版本 | >=0.2.1-rc.2（已声明 compatible：0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.2-alpha.2） |
+| 宿主内置 peer | @deepseek-ai/cordis、@deepseek-ai/dsh-agent-default-model、@deepseek-ai/dsh-client-connection、@deepseek-ai/dsh-client-ui-primitives、@deepseek-ai/dsh-client-ui-slots、@deepseek-ai/dsh-commands、@deepseek-ai/dsh-credentials、@deepseek-ai/dsh-home-paths、@deepseek-ai/dsh-host-webserver、@deepseek-ai/dsh-llm、react、react-dom |
+
+DSH 逐版本声明：
+
+| DSH 版本 | 状态 |
+|---|---|
+| 0.2.1-rc.2 | compatible |
+| 0.2.1-rc.3 | compatible |
+| 0.2.2-alpha.2 | compatible |
+
+## 发布包 files 白名单
+
+`lib
+src
+assets/webm
+runtime/electron-helper
+assets/fonts
+assets/pic
+assets/memes
+assets/sound
+assets/config.jsonc
+assets/logo.png
+scripts/ensure-electron.mjs
+cordis.patch.yml
+!src/**/*.test.ts
+!src/**/*.test.tsx
+!src/**/*.spec.ts
+!src/**/*.spec.tsx`
+
+- 含 `lib`（构建产物）、`runtime/electron-helper`（桌面 Helper）、`assets/*`（播放/图标/表情/音效/配置）、`cordis.patch.yml`（挂载声明）、`package.json`。
+- `src` 随包发布（受 `exports['./src/*']` 契约约束），但其中 `*.test.ts` / `*.spec.ts` 已用 files 负向模式剔除，发布物不含任何测试夹具。
+- 本 fork 无 `locale` 目录（语言资源内联在 `lib`），故无该顶层项。
+- 已核对：不含 `node_modules`、测试夹具、嵌套 `tgz`、`.git`、`dist-app`。
+
+## 发布校验判据（`scripts/release-check.mjs`）
+
+1. 必需入口齐全：`lib/index.js`、`lib/client.js`、`cordis.patch.yml`、`runtime/electron-helper/main.js`、`assets/logo.png`、`package.json`。
+2. 所有条目落在 `package.json#files` 白名单（目录前缀 + 精确文件 + npm 强制项）。
+3. 不含 `node_modules`、`test|tests|__tests__|fixtures`、`*.test.*`/`*.spec.*`/`*.snap`。
+4. 不含嵌套 `tgz`/`tar.gz`、`.git`、`dist-app`、`.DS_Store`，无绝对路径 / `..`。
+
+```bash
+node scripts/release-check.mjs artifacts/dsh-pet-dshwe-0.3.8.tgz
+```
+
+## 安装验收（`scripts/release-install-check.mjs`）
+
+```bash
+node scripts/release-install-check.mjs artifacts/dsh-pet-dshwe-0.3.8.tgz
+```
+
+- 用 `pnpm add file:<tgz> --config.node-linker=hoisted` 装进临时隔离目录，再 `import('dsh-pet-dshwe')` 校验入口导出 `apply/inject/name`。
+- node-linker 必须 hoisted：本机 pnpm 12.3.4 默认 isolated linker 会原生崩溃（tokio-rt-worker stack overflow），而 DSH profile 本身就是 hoisted（计划 §1.3），hoisted 才是与真实安装一致的路径。
+- 本地产物实测：`pnpm add file:<tgz>`（hoisted）可装且 `import` 返回 `{apply,inject,name}`；`npm install` 也可装且 import 成功。
+
+## 溯源
+
+- 上游：`PC2005-cloud/dsh-pet@3ec5f5f`
+- fork 自：`dsh-pet`
+
+## 已知限制
+
+- 完整 `prepack`（build → typecheck → lint → format → openapi）中的 `lint` 会因 `test/verify-rename.mjs`（M0 判据脚本）的 `no-undef` 报错而失败；发布物改走 `pnpm pack --ignore-scripts`，构建/类型检查已在 M1 通过。该 lint 属发布前的独立问题，不在本产物范围内。
+- pnpm 12.3.4 默认 isolated node-linker 安装本包会原生崩溃（tokio-rt-worker stack overflow），用 `--config.node-linker=hoisted`（= DSH profile 实际配置）正常；`release-install-check.mjs` 已固定该参数。
+
+
+## 重打包记录（t22，2026-10-30）
+
+- **原因**：t12 给 `package.json` 增加了 `verify:rename = node test/verify-rename.mjs`（改名判据入口），而上一版产物（打包于 17:39:20）早于该改动（package.json 磁盘 mtime 18:36:48），包内 `package.json` 缺这条 scripts ⇒ 「产物 = 源码快照」纪律被破坏，故重打。**未删除任何脚本**（verify:rename 保留）。
+- **旧哈希作废**：`253ef641e7fbca76144d4cdc7626b4e7675777b1f28f45ab562a81ae584f5398`（bytes 64682622）——不要再用它校验。
+- **新哈希**：`51c3798dbb74fa7e54eee754c17d018f3c8d71f795576e8352126b2ed123ff9f`（bytes 64683852）。
+- 差异**仅** `package.json` 的 scripts 元数据（新增 verify:rename），不参与安装与运行；**t18 复审结论针对旧哈希产物，差异仅 scripts 字段，结论不受影响**，特此留痕便于追溯。
+- 四处（`.tgz.sha256` / `release-manifest.json` / `github-release-assets.json` / 本文件）已同步为新 bytes/sha256；`_upstream.artifactManifest` 指针不变，未回填 tgzSha256（t4 已否决的幽灵哈希）。
