@@ -10,3 +10,8 @@ dist-app/
 _selftest/
 .tmp/
 coverage/
+.git.broken-*/
+_probe_*
+artifacts/*.tgz
+artifacts/*.tgz.*
+artifacts/_install-check/

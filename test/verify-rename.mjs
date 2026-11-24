@@ -25,7 +25,7 @@ const TEXT_EXT = /\.(ts|tsx|js|mjs|cjs|json|jsonc|yml|yaml|md|html|css)$/;
 const SKIP_DIRS = new Set(['node_modules', '.git', 'lib', 'dist', 'dist-app']);
 const SKIP_REL = new Set(['test/verify-rename.mjs']);
 const WHITELIST_FILES = new Set(['LICENSE', 'README.upstream.md']);
-const ATTRIBUTION_RE = /(上游|upstream|forkOf|\bfork\b|派生|感谢|致谢|_derived)/i;
+const ATTRIBUTION_RE = /(上游|upstream|forkOf|\bfork\b|派生|感谢|致谢|_derived|原始作者)/i;
 
 const FORBIDDEN = [
   { id: 'route', re: /\/dsh-pet-7340/g, hint: 'HTTP 路由段旧名' },
@@ -88,14 +88,25 @@ function assertContains(rel, needle) {
 }
 assertContains('src/shared/constants.ts', "'/dsh-pet-dshwe-7340'");
 assertContains('src/shared/constants.ts', "PET_SERVICE = 'petApiDshwe'");
-assertContains('cordis.patch.yml', 'id: dsh-pet-dshwe');
+assertContains('cordis.patch.yml', 'id: dshpet-dshwe');
+assertContains('cordis.patch.yml', "name: 'dshpet-dshwe'");
 assertContains('scripts/check-openapi.mjs', "'/dsh-pet-dshwe-7340'");
-// t11：插件对象自身导出名（插件列表/日志身份）必须是 dsh-pet-dshwe，不是上游的 'pet'
-assertContains('src/host/index.ts', "export const name = 'dsh-pet-dshwe'");
-assertContains('src/client/app.ts', "const name = 'dsh-pet-dshwe';");
+// 插件对象自身导出名（插件列表/日志身份）必须等于包名 dshpet-dshwe
+assertContains('src/host/index.ts', "export const name = 'dshpet-dshwe'");
+assertContains('src/client/app.ts', "const name = 'dshpet-dshwe';");
+if (read('src/client/index.ts').includes("id: 'dsh-pet-dshwe'")) {
+  positives.push("src/client/index.ts 不得残留旧注册 id: 'dsh-pet-dshwe'");
+}
 
 const pkg = JSON.parse(read('package.json'));
-if (pkg.name !== 'dsh-pet-dshwe') positives.push(`package.json name 应为 dsh-pet-dshwe，实际 ${pkg.name}`);
+if (pkg.name !== 'dshpet-dshwe') positives.push(`package.json name 应为 dshpet-dshwe，实际 ${pkg.name}`);
+if (fs.existsSync(path.join(ROOT, 'lib/client.js'))) {
+  const clientJs = read('lib/client.js');
+  const m = clientJs.match(/__ModuleLoader__\.load\(\s*\{\s*id:\s*["']([^"']+)["']/);
+  if (!m || m[1] !== pkg.name) {
+    positives.push(`lib/client.js 注册 id 应为 ${pkg.name}，实际 ${m ? m[1] : '(缺失)'}`);
+  }
+}
 if (!pkg._derived || pkg._derived.forkOf !== 'dsh-pet') positives.push('package.json 缺少 _derived.forkOf 派生声明');
 if (!pkg._upstream || pkg._upstream.commit !== '3ec5f5f') positives.push('package.json 缺少 _upstream.commit=3ec5f5f');
 for (const f of ['README.upstream.md', 'LICENSE']) {

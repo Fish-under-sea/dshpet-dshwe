@@ -48,8 +48,8 @@ export default tseslint.config(
     },
   },
   {
-    // 配置文件本身用的 ESM import，无浏览器代码，no-undef 放开
-    files: ['eslint.config.js'],
+    // 配置文件与 Node 守卫脚本本身无浏览器代码，no-undef 放开
+    files: ['eslint.config.js', 'test/**/*.mjs'],
     rules: {
       'no-undef': 'off',
     },

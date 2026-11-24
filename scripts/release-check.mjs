@@ -39,7 +39,6 @@ function crc32(buf) {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 /**
@@ -63,8 +62,14 @@ export function gunzipTgz(gz) {
   let start = 10;
   const flg = gz[3];
   if (flg & 0x04) start = 12 + gz.readUInt16LE(10); // FEXTRA
-  if (flg & 0x08) { while (start < gz.length && gz[start] !== 0) start++; start++; } // FNAME
-  if (flg & 0x10) { while (start < gz.length && gz[start] !== 0) start++; start++; } // FCOMMENT
+  if (flg & 0x08) {
+    while (start < gz.length && gz[start] !== 0) start++;
+    start++;
+  } // FNAME
+  if (flg & 0x10) {
+    while (start < gz.length && gz[start] !== 0) start++;
+    start++;
+  } // FCOMMENT
   if (flg & 0x02) start += 2; // FHCRC
   if (start + 8 > gz.length) throw new Error('不是有效的 gzip（头/尾长度不足）');
 
@@ -77,12 +82,11 @@ export function gunzipTgz(gz) {
   if (crcActual !== crcTrailer) {
     throw new Error(`gzip CRC32 校验失败（尾部 ${crcTrailer.toString(16)}，实际 ${crcActual.toString(16)}）`);
   }
-  if ((out.length >>> 0) !== isizeTrailer) {
+  if (out.length >>> 0 !== isizeTrailer) {
     throw new Error(`gzip ISIZE 校验失败（尾部 ${isizeTrailer}，实际 ${out.length >>> 0}）`);
   }
   return out;
 }
-
 
 /** 从 Buffer 读取以 NUL 结尾的字符串。 */
 function cstr(buf, start, len) {
@@ -244,7 +248,7 @@ export function checkTgz(tgzPath, opts = {}) {
     { re: /\.snap$/, why: '快照文件 (*.snap)' },
     { re: /\.tgz$/, why: '嵌套 tgz 包' },
     { re: /\.tar\.gz$/, why: '嵌套 tar.gz' },
-    { re: /(^|\/)\.git(\/|$)/, why: '.git 目录' },
+    { re: /(^|\/)\.git(\.|\/|$)/, why: '.git 目录或残留' },
     { re: /(^|\/)dist-app(\/|$)/, why: 'dist-app 本地构建产物' },
     { re: /(^|\/)\.DS_Store$/, why: '.DS_Store' },
   ];
@@ -288,9 +292,8 @@ export function checkTgz(tgzPath, opts = {}) {
 /** CLI 入口 */
 function main() {
   const arg = process.argv[2];
-  const tgzPath = arg
-    ? resolve(arg)
-    : join(ROOT, 'artifacts', `dsh-pet-dshwe-${JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version}.tgz`);
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  const tgzPath = arg ? resolve(arg) : join(ROOT, 'artifacts', `${pkg.name}-${pkg.version}.tgz`);
   const res = checkTgz(tgzPath);
   console.log(`[release-check] 目标：${tgzPath}`);
   console.log(`[release-check] 字节数：${res.bytes}  条目数：${res.entries.length}`);

@@ -11,6 +11,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Script, createContext } from 'node:vm';
 
 // 包根目录（scripts/ 的上一级）
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -106,16 +107,70 @@ if (originals.length > 0)
 else ok('no original masters in assets/');
 
 // 宿主加载器只认官方 bundle 形态；形制不对，插件在浏览器半侧根本注册不上。
+const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 const client = readFileSync(join(ROOT, 'lib', 'client.js'), 'utf8');
 client.includes('__ModuleLoader__.load')
   ? ok('client bundle shell OK')
   : fail('client.js missing __ModuleLoader__.load');
+// 构建期身份守卫（Issues #1 / #3 / #4）：DSH 的 @deepseek-ai/dsh-client-modules 以 package.json#name 作为
+// 浏览器模块身份；若 lib/client.js 注册的 id 与包名不一致，启动时加载器会重执行 bundle 触发
+// duplicate factory registration 导致整个 web boot 崩溃。
+const loadIdMatches = [...client.matchAll(/__ModuleLoader__\.load\(\s*\{\s*id:\s*["']([^"']+)["']/g)];
+if (loadIdMatches.length !== 1) {
+  fail(`client.js 必须恰好有 1 处 __ModuleLoader__.load({ id: "<pkg>" })，实际命中 ${loadIdMatches.length} 处`);
+} else if (loadIdMatches[0][1] !== pkg.name) {
+  fail(
+    `client.js 注册 id "${loadIdMatches[0][1]}" 与 package.json#name "${pkg.name}" 不一致（会导致 DSH web boot 崩溃）`,
+  );
+} else {
+  ok(`client bundle id matches package.json#name (${pkg.name})`);
+}
+// 动态冒烟：在隔离 VM 中实际执行两次 lib/client.js（验证经典脚本 IIFE 重复执行无 SyntaxError，且注册 id 与导出名均等于包名）。
+try {
+  const registered = [];
+  const sandbox = createContext({
+    window: {
+      __ModuleLoader__: {
+        load(info) {
+          registered.push(info);
+        },
+      },
+    },
+    console,
+  });
+  const script = new Script(client, { filename: 'lib/client.js' });
+  script.runInContext(sandbox);
+  script.runInContext(sandbox);
+  if (registered.length !== 2 || registered.some((r) => r?.id !== pkg.name || typeof r?.factory !== 'function')) {
+    fail(`client.js 运行期注册异常：期望两次均以 id="${pkg.name}" 调用 __ModuleLoader__.load`);
+  } else {
+    ok(`client.js VM smoke passed (repeatable IIFE + runtime id="${pkg.name}")`);
+  }
+} catch (err) {
+  fail(`client.js VM 执行失败：${err instanceof Error ? err.message : String(err)}`);
+}
 const exportsPlugin =
   /exports\.(apply|inject|name)/.test(client) || /module\.exports\s*=\s*\{[^}]*apply[^}]*inject[^}]*name/.test(client);
 exportsPlugin ? ok('client exports apply/inject/name') : fail('client.js missing apply/inject/name exports');
 
+// cordis.patch.yml 守卫：id 必须与包名一致且行尾无注释（商城预检硬约束），name 也必须等于包名。
+const patchText = readFileSync(join(ROOT, 'cordis.patch.yml'), 'utf8');
+const patchIdOk = new RegExp(`^\\s*-\\s*id:\\s*${pkg.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\r?$`, 'm').test(
+  patchText,
+);
+const patchNameOk = new RegExp(`name:\\s*['"]${pkg.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"]`).test(patchText);
+if (patchIdOk && patchNameOk) ok(`cordis.patch.yml id/name aligned with ${pkg.name}`);
+else fail(`cordis.patch.yml 的 id（不得含行尾注释）与 name 必须等于 package.json#name (${pkg.name})`);
+
+// 宿主入口导出名守卫：lib/index.js 的 name 必须等于包名。
+const hostBundle = readFileSync(join(ROOT, 'lib', 'index.js'), 'utf8');
+if (new RegExp(`const name = ["']${pkg.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`).test(hostBundle)) {
+  ok(`host bundle name matches package.json#name (${pkg.name})`);
+} else {
+  fail(`lib/index.js 导出的 name 与 package.json#name (${pkg.name}) 不一致`);
+}
+
 // 两项声明缺任一个都装不进宿主：bundle 声明决定挂载声明，client 声明决定浏览器半侧注入。
-const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 if (pkg.dsh?.bundle?.patch) ok('dsh.bundle.patch declared');
 else fail('package.json missing dsh.bundle.patch');
 if (pkg.dsh?.client?.platform === 'web') ok('dsh.client.web declared');

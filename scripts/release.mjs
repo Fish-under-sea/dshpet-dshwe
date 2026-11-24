@@ -93,8 +93,10 @@ console.log(`[release] sha256: ${sha256}`);
 // 与历史声明对账（若 package.json 仍内嵌 tgzSha256，则提示是否漂移；本轮已移除该幽灵字段）
 const declared = PKG._upstream?.tgzSha256;
 if (declared && declared !== sha256) {
-  console.warn(`[release] 注意：package.json _upstream.tgzSha256 声明的 ${declared} 与实测 ${sha256} 不一致——`
-    + '权威值以 artifacts/release-manifest.json 为准，勿留幽灵哈希。');
+  console.warn(
+    `[release] 注意：package.json _upstream.tgzSha256 声明的 ${declared} 与实测 ${sha256} 不一致——` +
+      '权威值以 artifacts/release-manifest.json 为准，勿留幽灵哈希。',
+  );
 }
 
 // 3) release-check 硬校验
@@ -115,7 +117,7 @@ const dshRangeHint = compatibleDsh.length
 
 // 5) 写产物清单
 const generatedAt = new Date().toISOString();
-const relTgz = `repo-dsh-pet-dshwe/artifacts/${tgzName}`;
+const relTgz = `artifacts/${tgzName}`;
 
 const manifest = {
   schema: 1,
@@ -174,7 +176,7 @@ const assets = {
       contentType: 'application/gzip',
       bytes,
       sha256,
-      uploadUrlPlaceholder: `https://github.com/Fish-under-sea/dsh-pet-dshwe/releases/download/v${PKG.version}/${tgzName}`,
+      uploadUrlPlaceholder: `https://github.com/Fish-under-sea/${PKG.name}/releases/download/v${PKG.version}/${tgzName}`,
     },
   ],
   checklist: [
@@ -220,7 +222,7 @@ sha256sum -c ${tgzName}.sha256
 pnpm add file:./${tgzName} --config.node-linker=hoisted
 
 # 方式二：GitHub Release 资产（tag 建好后）
-pnpm add https://github.com/Fish-under-sea/dsh-pet-dshwe/releases/download/v${PKG.version}/${tgzName} --config.node-linker=hoisted
+pnpm add https://github.com/Fish-under-sea/${PKG.name}/releases/download/v${PKG.version}/${tgzName} --config.node-linker=hoisted
 \`\`\`
 
 装入后由 DSH 依据包内 \`cordis.patch.yml\`（\`dsh.bundle.patch\`）自动进层栈；宿主入口 \`${PKG.main}\`，浏览器半侧 \`${PKG.exports?.['./client']?.default ?? 'lib/client.js'}\`。
@@ -276,7 +278,6 @@ node scripts/release-install-check.mjs artifacts/${tgzName}
 
 ## 已知限制
 
-- 完整 \`prepack\`（build → typecheck → lint → format → openapi）中的 \`lint\` 会因 \`test/verify-rename.mjs\`（M0 判据脚本）的 \`no-undef\` 报错而失败；发布物改走 \`pnpm pack --ignore-scripts\`，构建/类型检查已在 M1 通过。该 lint 属发布前的独立问题，不在本产物范围内。
 - pnpm 12.3.4 默认 isolated node-linker 安装本包会原生崩溃（tokio-rt-worker stack overflow），用 \`--config.node-linker=hoisted\`（= DSH profile 实际配置）正常；\`release-install-check.mjs\` 已固定该参数。
 `;
 writeFileSync(join(ART, 'RELEASE-NOTES.md'), notes, 'utf8');
