@@ -311,6 +311,14 @@ export function createLinkControl(deps: LinkControlDeps): PetLinkController {
       if (deps.root() === null) return false;
       const half = deps.halfSize();
       const viewport = deps.viewport();
+      if (
+        !Number.isFinite(viewport.width) ||
+        !Number.isFinite(viewport.height) ||
+        viewport.width <= 0 ||
+        viewport.height <= 0
+      ) {
+        return false;
+      }
       deps.stopDragFollow();
       deps.stopAutonomy();
       deps.stopFlight();
@@ -347,6 +355,14 @@ export function createLinkControl(deps: LinkControlDeps): PetLinkController {
       if (deps.root() === null) return false;
       const half = deps.halfSize();
       const viewport = deps.viewport();
+      if (
+        !Number.isFinite(viewport.width) ||
+        !Number.isFinite(viewport.height) ||
+        viewport.width <= 0 ||
+        viewport.height <= 0
+      ) {
+        return false;
+      }
       deps.stopDragFollow();
       deps.stopAutonomy();
       deps.stopFlight();
@@ -405,13 +421,22 @@ export function createLinkControl(deps: LinkControlDeps): PetLinkController {
       if (typeof name !== 'string' || name === '') return false;
       const ttl = typeof ttlMs === 'number' && Number.isFinite(ttlMs) && ttlMs > 0 ? ttlMs : DEFAULT_LOCK_TTL_MS;
       const previous = activeLease();
-      // 第 5 参 = 动画白名单（旧版 `petLinkAnimLock(name)` 同款）：给了就只准播这一段。
-      const whitelist = typeof allowAnim === 'string' && allowAnim !== '' ? allowAnim : null;
+      const sameLease = previous !== null && previous.name === name;
+      // 第 5 参 = 动画白名单（旧版 `petLinkAnimLock(name)` 同款）：给了就只准播这一段；
+      // 同名心跳续期未传第 5 参（undefined）时保留已有白名单，显式传 null/空串或切换锁名才清除。
+      const whitelist =
+        allowAnim === undefined
+          ? sameLease
+            ? previous.allowAnim
+            : null
+          : typeof allowAnim === 'string' && allowAnim !== ''
+            ? allowAnim
+            : null;
       lease = { name, expiresAt: now() + ttl, allowAnim: whitelist };
       // 上锁即停自主走位；心跳（同名续期）只续期，不把已经展示的我方气泡清掉。
       deps.stopAutonomy();
       deps.freeze();
-      if (preserveBubble !== true && (previous === null || previous.name !== name)) {
+      if (preserveBubble !== true && !sameLease) {
         deps.hideAllBubbles();
       }
       armLeaseTimer(ttl);

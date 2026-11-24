@@ -33,11 +33,15 @@ describe('runStatePoll —— pollState 唤醒现有轮询', () => {
     resetStateKick();
     let calls = 0;
     let aborted = 0;
-    let signals: (AbortSignal | undefined)[] = [];
+    const signals: (AbortSignal | undefined)[] = [];
     let alive = true;
     let dispatched = 0;
 
-    const fetchMock = (options?: { since: number; timeoutMs: number; signal?: AbortSignal }): Promise<PollState | null> => {
+    const fetchMock = (options?: {
+      since: number;
+      timeoutMs: number;
+      signal?: AbortSignal;
+    }): Promise<PollState | null> => {
       calls++;
       signals.push(options?.signal);
       if (calls === 1) return Promise.resolve(snapshot(1)); // 首拍普通请求，探出支持长轮询

@@ -91,10 +91,12 @@ export interface LinkFacade {
   hideBubble(petId?: string): boolean;
   /** 设置气泡时长。 */
   setBubbleDuration(ms: number, petId?: string): boolean;
-  /** 上独占租约。 */
-  lock(name: string, ttlMs?: number, preserveBubble?: boolean, petId?: string): boolean;
+  /** 上独占租约（第 5 参可选动画白名单）。 */
+  lock(name: string, ttlMs?: number, preserveBubble?: boolean, petId?: string, allowAnim?: string | null): boolean;
   /** 解租约。 */
   unlock(petId?: string): boolean;
+  /** 当前租约的白名单动画名；无锁或不限制时为 `null`。 */
+  allowedAnim(petId?: string): string | null;
   /** 此刻是否持锁。 */
   isLocked(petId?: string): boolean;
 }
@@ -126,8 +128,10 @@ export function createLinkFacade(): LinkFacade {
     allowBubble: (ms, petId) => linkController(petId)?.allowBubble(ms) ?? false,
     hideBubble: (petId) => linkController(petId)?.hideBubble() ?? false,
     setBubbleDuration: (ms, petId) => linkController(petId)?.setBubbleDuration(ms) ?? false,
-    lock: (name, ttlMs, preserveBubble, petId) => linkController(petId)?.lock(name, ttlMs, preserveBubble) ?? false,
+    lock: (name, ttlMs, preserveBubble, petId, allowAnim) =>
+      linkController(petId)?.lock(name, ttlMs, preserveBubble, petId, allowAnim) ?? false,
     unlock: (petId) => linkController(petId)?.unlock() ?? false,
+    allowedAnim: (petId) => linkController(petId)?.allowedAnim() ?? null,
     isLocked: (petId) => linkController(petId)?.isLocked() ?? false,
   };
 }

@@ -305,6 +305,18 @@ export function createCardRuntime(rt: PetRuntime) {
     // 联动控制面：把旧版 14 项私有能力做成正式服务 petApiDshwe.link。
     // 每只宠物一份控制器，挂载时登记进页面注册表、卸载即摘除；冻结/运动/气泡/播放全部实时取值，不挂 window 全局。
     useEffect(() => {
+      // `commitRatio` 的目的是"记住位置"（下次重渲染/持久化用），不是驱动位移——
+      // 位移由下方的 `placeAt` 每帧直接写 DOM。早先它每帧 `setCustomPos`（React state），
+      // 等于每帧一次重渲染：外部逐帧定位时既卡顿、又与 placeAt 抢着写造成抽搐。
+      // 这里做**去抖**：250ms 内的连续位置合并成一次提交，并保留最后一次的值；卸载时清理定时器。
+      let pendingRatio: { rx: number; ry: number } | null = null;
+      let ratioTimer: ReturnType<typeof setTimeout> | null = null;
+      const flushRatio = () => {
+        ratioTimer = null;
+        const value = pendingRatio;
+        pendingRatio = null;
+        if (value) actions.setCustomPos(value);
+      };
       const controller = createLinkControl({
         petId: cfg.id,
         // 实际生效的显示端由配置 display 解析（both → web，desktop → desktop）。
@@ -324,19 +336,10 @@ export function createCardRuntime(rt: PetRuntime) {
           el.style.bottom = 'auto';
           el.style.transform = 'translate(0px,0px)';
         },
-        // `commitRatio` 的目的是"记住位置"（下次重渲染/持久化用），不是驱动位移——
-        // 位移由上面的 `placeAt` 每帧直接写 DOM。早先它每帧 `setCustomPos`（React state），
-        // 等于每帧一次重渲染：外部逐帧定位时既卡顿、又与 placeAt 抢着写造成抽搐。
-        // 这里做**去抖**：250ms 内的连续位置合并成一次提交，并保留最后一次的值。
-        commitRatio: (() => {
-          let pending: { rx: number; ry: number } | null = null;
-          let timer: ReturnType<typeof setTimeout> | null = null;
-          const flush = () => { timer = null; const value = pending; pending = null; if (value) actions.setCustomPos(value); };
-          return (ratio: { rx: number; ry: number }) => {
-            pending = ratio;
-            if (timer === null) timer = setTimeout(flush, 250);
-          };
-        })(),
+        commitRatio: (ratio: { rx: number; ry: number }) => {
+          pendingRatio = ratio;
+          if (ratioTimer === null) ratioTimer = setTimeout(flushRatio, 250);
+        },
         ratioOf: () => card.customPosRef.current,
         stopAutonomy: () => motion.stopMove(),
         stopDragFollow: () => drag.stopFollow(),
@@ -372,6 +375,11 @@ export function createCardRuntime(rt: PetRuntime) {
       linkControlRef.current = controller;
       const off = registerLink(cfg.id, controller);
       return () => {
+        if (ratioTimer !== null) {
+          clearTimeout(ratioTimer);
+          ratioTimer = null;
+        }
+        pendingRatio = null;
         off();
         controller.dispose();
         if (linkControlRef.current === controller) linkControlRef.current = null;

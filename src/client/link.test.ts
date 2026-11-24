@@ -118,6 +118,26 @@ describe('link 门面 —— 按 petId 路由，未登记给安全空值', () =>
     assert.equal(link.version, 9);
     assert.equal(link.target, 'a');
   });
+
+  test('lock 必须透传第 5 参数 allowAnim，且 allowedAnim 可读当前白名单', () => {
+    resetLink();
+    const received: unknown[][] = [];
+    let currentAllowed: string | null = null;
+    const ctrl = fakeController('petA');
+    ctrl.lock = (...args: unknown[]) => {
+      received.push(args);
+      currentAllowed = typeof args[4] === 'string' && args[4] !== '' ? args[4] : null;
+      return true;
+    };
+    ctrl.allowedAnim = () => currentAllowed;
+    registerLink('petA', ctrl);
+
+    const link = createLinkFacade();
+    assert.equal(link.lock('pet-link', 10_000, true, 'petA', '通用-右侧螃蟹步-dshwe'), true);
+    assert.deepEqual(received, [['pet-link', 10_000, true, 'petA', '通用-右侧螃蟹步-dshwe']]);
+    assert.equal(link.allowedAnim('petA'), '通用-右侧螃蟹步-dshwe');
+    assert.equal(link.allowedAnim('nonexistent'), null);
+  });
 });
 
 /** 递归收集某目录下的非测试 ts 文件。 */
@@ -136,7 +156,13 @@ function collectSources(dir: string, out: string[] = []): string[] {
 describe('无 window 全局残留（grep 判据）', () => {
   // 旧私有门面用过的 window 全局名：一个都不许再出现（注释里也不留，避免 grep 误判为残留）。
   // 用拼接构造，避免本测试文件自身把「连续旧名」写进源码而污染 grep 判据。
-  const forbidden = ['__dsh' + 'WePetCtl', '__dsh' + 'PetCtl', '__dsh' + 'PetLock', '__dsh' + 'PetBubbleLock', '__dsh' + 'PetCtrls'];
+  const forbidden = [
+    '__dsh' + 'WePetCtl',
+    '__dsh' + 'PetCtl',
+    '__dsh' + 'PetLock',
+    '__dsh' + 'PetBubbleLock',
+    '__dsh' + 'PetCtrls',
+  ];
   const clientSrc = join(process.cwd(), 'src', 'client');
 
   test('browser 半侧源码不含任何旧控制面 window 全局名', () => {

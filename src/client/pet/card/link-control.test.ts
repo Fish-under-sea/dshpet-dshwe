@@ -23,7 +23,13 @@ import {
 } from './link-control.ts';
 
 /** 造一份假视频元素：只带 getPlayback 读到的字段。 */
-function fakeVideo(init: { currentTime?: number; duration?: number; paused?: boolean; readyState?: number; seeking?: boolean }) {
+function fakeVideo(init: {
+  currentTime?: number;
+  duration?: number;
+  paused?: boolean;
+  readyState?: number;
+  seeking?: boolean;
+}) {
   return {
     currentTime: init.currentTime ?? 0,
     duration: init.duration ?? 10,
@@ -213,6 +219,39 @@ describe('link-control —— adoptPosition 物理续接', () => {
     assert.equal(h.controller.adoptPosition({ x: Number.NaN, y: 2 }), false);
     assert.equal(h.calls.placeAt.length, 0);
   });
+
+  test('视口宽高为 0 时 adoptPosition / throwNative 返回 false（避免除零产出 Infinity/NaN）', () => {
+    const h = harness();
+    const zeroViewportController = createLinkControl({
+      petId: 'petZ',
+      halfSize: () => ({ w: 50, h: 30 }),
+      viewport: () => ({ width: 0, height: 0 }),
+      root: () => ({}) as HTMLElement,
+      placeAt: (l, t) => h.calls.placeAt.push([l, t]),
+      commitRatio: (r) => h.calls.commitRatio.push(r),
+      ratioOf: () => null,
+      stopAutonomy: () => {},
+      stopDragFollow: () => {},
+      startThrow: (l, t, vx, vy) => h.calls.startThrow.push([l, t, vx, vy]),
+      stopFlight: () => {},
+      isFlying: () => false,
+      box: () => null,
+      velocity: () => ({ vx: 0, vy: 0 }),
+      freeze: () => {},
+      thaw: () => {},
+      isSleeping: () => false,
+      hideAllBubbles: () => {},
+      applyBubbleDuration: () => {},
+      frontVideo: () => null,
+      playingPlayback: () => null,
+      currentAnim: () => 'idle',
+      kickState: () => true,
+    });
+    assert.equal(zeroViewportController.adoptPosition({ x: 100, y: 100 }), false);
+    assert.equal(zeroViewportController.throwNative({ x: 100, y: 100 }, { vx: 10, vy: 0 }), false);
+    assert.equal(h.calls.commitRatio.length, 0);
+    assert.equal(h.calls.startThrow.length, 0);
+  });
 });
 
 describe('link-control —— pollState 唤醒现有轮询', () => {
@@ -242,7 +281,14 @@ describe('link-control —— getPlayback playbackId 语义与时间读数', () 
     const h = harness();
     h.setVideo(null);
     const snap = h.controller.getPlayback();
-    assert.deepEqual(snap, { playbackId: 'pb_1', anim: 'walk', currentTime: 0, duration: 0, paused: true, buffering: false });
+    assert.deepEqual(snap, {
+      playbackId: 'pb_1',
+      anim: 'walk',
+      currentTime: 0,
+      duration: 0,
+      paused: true,
+      buffering: false,
+    });
   });
 
   test('缓冲 / 暂停时读数正确：readyState<3 或 seeking 都是 buffering；暂停仍给当前时间', () => {
@@ -441,6 +487,22 @@ describe('link-control —— 锁定租约', () => {
     assert.equal(h.controller.lock(''), false);
     assert.equal(h.calls.freeze, 0);
     assert.equal(h.controller.isLocked(), false);
+  });
+
+  test('allowAnim 白名单：同名心跳未传第 5 参数时保留，显式 null/空串或切换锁名才清除', () => {
+    const h = harness();
+    assert.equal(h.controller.lock('pet-link', 5000, true, 'petA', '通用-右侧螃蟹步-dshwe'), true);
+    assert.equal(h.controller.allowedAnim(), '通用-右侧螃蟹步-dshwe');
+    // 同名心跳续期（不传第 5 参）：不得清空已有白名单
+    assert.equal(h.controller.lock('pet-link', 5000, true, 'petA'), true);
+    assert.equal(h.controller.allowedAnim(), '通用-右侧螃蟹步-dshwe');
+    // 显式传 null：清除白名单
+    assert.equal(h.controller.lock('pet-link', 5000, true, 'petA', null), true);
+    assert.equal(h.controller.allowedAnim(), null);
+    // 切换不同锁名未传第 5 参：不继承旧锁的白名单
+    assert.equal(h.controller.lock('pet-link', 5000, true, 'petA', '侧边栏-后拉接疲态结束-dshwe'), true);
+    assert.equal(h.controller.lock('other-lock', 5000, true, 'petA'), true);
+    assert.equal(h.controller.allowedAnim(), null);
   });
 });
 
