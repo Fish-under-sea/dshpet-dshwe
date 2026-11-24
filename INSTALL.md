@@ -1,4 +1,4 @@
-# 安装（dsh-pet-dshwe）
+# 安装（dshpet-dshwe）
 
 > 返回 [README](README.md)
 
@@ -21,26 +21,26 @@ dsh --version   # 验证 dsh 命令可用
 
 ## 方式一：应用内「插件管理」（桌面应用）
 
-直接打开应用内「插件管理」页，在安装框里填 `dsh-pet-dshwe`，不用开终端。需要在终端里操作插件时，用桌面应用自带的那份 CLI。
+直接打开应用内「插件管理」页，在安装框里填 `dshpet-dshwe`，不用开终端。需要在终端里操作插件时，用桌面应用自带的那份 CLI。
 
 ## 方式二：命令行（`dsh web` 与桌面应用）
 
 `--profile <profile>` 指定装进哪个 profile，按你在用的界面填：
 
-| 你在用的界面 | `--profile` 的值 |
-| --- | --- |
-| `dsh web`（浏览器） | `web` |
-| 桌面应用（Electron 版） | `desktop` |
+| 你在用的界面            | `--profile` 的值 |
+| ----------------------- | ---------------- |
+| `dsh web`（浏览器）     | `web`            |
+| 桌面应用（Electron 版） | `desktop`        |
 
 ```sh
 # dsh web
-dsh plugin --profile web add dsh-pet-dshwe
+dsh plugin --profile web add dshpet-dshwe
 
 # 桌面应用（Electron 版）
-dsh plugin --profile desktop add dsh-pet-dshwe
+dsh plugin --profile desktop add dshpet-dshwe
 ```
 
-> **兼容性**：本插件当前在 dsh **`0.2.1-rc.3`** 下开发并测试（`dsh --version` 可查看你的版本）。建议使用相同版本；其他版本如遇问题欢迎反馈。
+> **兼容性**：本插件当前已验证支持 dsh **`0.2.2-rc.3` ～ `0.2.2-rc.5`**（`dsh --version` 可查看你的版本）。其他版本如遇问题欢迎反馈。
 
 ## 方式三：从源码安装（clone 本仓库后）
 
@@ -48,18 +48,18 @@ dsh plugin --profile desktop add dsh-pet-dshwe
 
 ```sh
 # ① clone 本仓库，进入插件目录
-git clone https://github.com/Fish-under-sea/dsh-pet-dshwe.git
-cd dsh-pet-dshwe/dsh-pet-dshwe
+git clone https://github.com/Fish-under-sea/dshpet-dshwe.git
+cd dshpet-dshwe
 
 # ② 安装依赖
-npm install
+pnpm install --frozen-lockfile
 
 # ③ 构建（完整 lib：tsdown → lib + 桌面共享核心 + 类型声明）
 npm run build       # 必须手动跑一次（克隆后 npm install 不再自动构建）
 
-# ④ 安装到 DSH（file: 指向**插件目录**——上面 cd 进去的那一层，用构建好的 lib）
+# ④ 安装到 DSH（file: 指向插件根目录，用构建好的 lib）
 #    --profile 填实际在用的那个：dsh web → web；桌面应用 → desktop
-dsh plugin --profile web add file:D:/path/to/dsh-pet-dshwe/dsh-pet-dshwe
+dsh plugin --profile web add file:D:/path/to/dshpet-dshwe
 ```
 
 > 注：`npm run build`（即 `scripts/prepare.js`）才产出**完整可安装**的 lib——除 tsdown 构建外还构建桌面共享核心（`shared-core.js`）、生成类型声明并收敛发布 `files` 清单；裸 `tsdown` 构建会缺桌面运行时与类型。发布与打包（`npm publish` / `npm pack`）时由 `prepack` 自动调用它，克隆仓库后需手动跑一次。
@@ -70,8 +70,8 @@ dsh plugin --profile web add file:D:/path/to/dsh-pet-dshwe/dsh-pet-dshwe
 
 ### 直接运行（Release 绿色版）
 
-1. 到 [Releases](https://github.com/Fish-under-sea/dsh-pet-dshwe/releases) 页面挑一个版本，下载它的 `dsh-pet-win-x64.zip`（固定名）；
-2. 解压到任意目录，例如 `D:\dsh-pet-dshwe`；
+1. 到 [Releases](https://github.com/Fish-under-sea/dshpet-dshwe/releases) 页面挑一个版本，下载它的 `dsh-pet-win-x64.zip`（固定名）；
+2. 解压到任意目录，例如 `D:\dshpet-dshwe`；
 3. 双击目录里的 `dsh-pet-dshwe.exe`。
 
 不需要 Node.js，也不需要 DSH，Electron 运行时已经打进包里；关闭窗口即退出。
@@ -83,10 +83,10 @@ dsh plugin --profile web add file:D:/path/to/dsh-pet-dshwe/dsh-pet-dshwe
 需要 Node.js，跨平台通用：
 
 ```sh
-npm install -g dsh-pet-dshwe        # 必须 npm 装；dsh plugin add 会装进 profile，bin 不在 PATH 上
-dsh-pet-dshwe-standalone            # http://127.0.0.1:3080/dsh-pet-dshwe-7340/（端口占用则顺延）
-dsh-pet-dshwe-standalone --check    # 只体检，不启动
-dsh-pet-dshwe-standalone --port 3100
+npm install -g dshpet-dshwe        # 必须 npm 装；dsh plugin add 会装进 profile，bin 不在 PATH 上
+dshpet-dshwe-standalone            # http://127.0.0.1:3080/dsh-pet-dshwe-7340/（端口占用则顺延）
+dshpet-dshwe-standalone --check    # 只体检，不启动
+dshpet-dshwe-standalone --port 3100
 ```
 
 `Ctrl+C` 或 `POST /shutdown` 退出。

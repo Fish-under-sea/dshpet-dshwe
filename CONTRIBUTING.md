@@ -1,6 +1,6 @@
-# Contributing / 参与贡献（dsh-pet-dshwe）
+# Contributing / 参与贡献（dshpet-dshwe）
 
-感谢参与改进 `dsh-pet-dshwe`。本仓是 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 的全量 fork（改名独立共存），贡献流程分两类：普通功能 / bug 走通用流程，**涉及上游同步的改动走本文件的上游 merge 流程**。
+感谢参与改进 `dshpet-dshwe`。本仓是 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 的全量 fork（改名独立共存），贡献流程分两类：普通功能 / bug 走通用流程，**涉及上游同步的改动走本文件的上游 merge 流程**。
 
 ## 构建、测试与发布（通用流程）
 
@@ -38,4 +38,4 @@ npm run typecheck          # tsc --noEmit 全量类型检查
 
 ## 反馈
 
-bug 与体验问题请到 [issues](https://github.com/Fish-under-sea/dsh-pet-dshwe/issues)；**新功能先开 issue** 说清使用场景再动手。上游本体的功能问题请回到上游仓库反馈——本仓只维护 fork 与联动扩展面。
+bug 与体验问题请到 [issues](https://github.com/Fish-under-sea/dshpet-dshwe/issues)；**新功能先开 issue** 说清使用场景再动手。上游本体的功能问题请回到上游仓库反馈——本仓只维护 fork 与联动扩展面。
