@@ -1,31 +1,32 @@
 {
   "schema": 1,
-  "generatedAt": "2026-10-30T10:53:57.471Z",
+  "generatedAt": "2026-11-24T05:03:40.703Z",
   "package": {
-    "name": "dsh-pet-dshwe",
-    "version": "0.3.8",
+    "name": "dshpet-dshwe",
+    "version": "0.4.1",
     "main": "lib/index.js",
     "clientExport": "./lib/client.js",
     "bin": {
+      "dshpet-dshwe-standalone": "lib/standalone.js",
       "dsh-pet-dshwe-standalone": "lib/standalone.js"
     },
     "license": "MIT"
   },
   "artifact": {
-    "file": "dsh-pet-dshwe-0.3.8.tgz",
-    "repoRelativePath": "repo-dsh-pet-dshwe/artifacts/dsh-pet-dshwe-0.3.8.tgz",
+    "file": "dshpet-dshwe-0.4.1.tgz",
+    "repoRelativePath": "artifacts/dshpet-dshwe-0.4.1.tgz",
     "contentType": "application/gzip",
-    "bytes": 64683852,
-    "sha256": "51c3798dbb74fa7e54eee754c17d018f3c8d71f795576e8352126b2ed123ff9f"
+    "bytes": 85040575,
+    "sha256": "e85295042c7251b25efafd3f5f9971767493649f2e075c8f28440a123a7c9b57"
   },
   "compatibility": {
     "node": ">=22.12.0",
     "dsh": {
-      "rangeHint": ">=0.2.1-rc.2（已声明 compatible：0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.2-alpha.2）",
+      "rangeHint": ">=0.2.2-rc.3（已声明 compatible：0.2.2-rc.3 / 0.2.2-rc.4 / 0.2.2-rc.5）",
       "declared": {
-        "0.2.1-rc.2": "compatible",
-        "0.2.1-rc.3": "compatible",
-        "0.2.2-alpha.2": "compatible"
+        "0.2.2-rc.3": "compatible",
+        "0.2.2-rc.4": "compatible",
+        "0.2.2-rc.5": "compatible"
       }
     },
     "peerDependencies": {
@@ -71,18 +72,18 @@
   ],
   "checks": {
     "releaseCheck": "pass",
-    "entryCount": 819,
+    "entryCount": 835,
     "topLevelRoots": {
       "LICENSE": 1,
       "README.md": 1,
       "README.upstream.md": 1,
-      "assets": 148,
+      "assets": 162,
       "cordis.patch.yml": 1,
-      "lib": 304,
+      "lib": 305,
       "package.json": 1,
       "runtime": 31,
       "scripts": 1,
-      "src": 330
+      "src": 331
     }
   },
   "provenance": {
@@ -90,9 +91,5 @@
     "upstreamCommit": "3ec5f5f",
     "forkOf": "dsh-pet"
   },
-  "nonGoals": [
-    "未执行 npm publish",
-    "未执行 git push",
-    "未创建 git tag"
-  ]
+  "nonGoals": ["未执行 npm publish", "未执行 git push", "未创建 git tag"]
 }
