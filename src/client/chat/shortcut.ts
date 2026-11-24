@@ -6,8 +6,8 @@
  * @module dsh-pet-dshwe/src/client/chat/shortcut
  */
 
-/** 命令 id：guide 卡片的 `commandId` 与注册都用它。 */
-export const PET_CHAT_COMMAND_ID = 'pet-chat.open';
+/** 命令 id：guide 卡片的 `commandId` 与注册都用它（与官方 dsh-pet 隔离，允许共存）。 */
+export const PET_CHAT_COMMAND_ID = 'dshpet-dshwe-chat.open';
 
 /** 快捷键服务的最小形状（按用到的成员声明，不引整包类型）。 */
 interface ShortcutsService {

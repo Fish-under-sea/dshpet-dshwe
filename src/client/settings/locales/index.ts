@@ -13,8 +13,8 @@ import { pt } from './pt.ts';
 import { ru } from './ru.ts';
 import { zh } from './zh.ts';
 
-/** 字典命名空间。 */
-export const NS = 'pet.config';
+/** 字典命名空间（与官方 dsh-pet 的 pet.config 隔离，允许共存）。 */
+export const NS = 'dshpet-dshwe.config';
 
 /** 按宿主语言 id 汇总的字典，整包交给 `ctx.locale.register`。 */
 export const dicts = { zh, en, ja, es, fr, de, ru, pt };

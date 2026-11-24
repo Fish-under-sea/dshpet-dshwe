@@ -58,9 +58,9 @@ describe('registerPetChatTab —— 右侧栏对话标签', () => {
     const fake = makeHost(true);
     registerPetChatTab(fake.host, RT);
     assert.deepEqual(fake.calls, [
-      'type:pet-chat',
+      'type:dshpet-dshwe-chat',
       'inject:sidebar.right.pane.tab',
-      'slot:sidebar.right.pane.tab:dsh-pet-chat',
+      'slot:sidebar.right.pane.tab:dshpet-dshwe-chat',
     ]);
   });
 

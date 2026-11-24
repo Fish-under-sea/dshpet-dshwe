@@ -229,5 +229,5 @@ export const pt: Record<Key, string> = {
   uninstallStep2: '2. Remova o plugin em si (no terminal; isto também o tira da camada de bundle do profile):',
   uninstallStep3:
     '3. Apague os locais acima conforme a necessidade: caches não fazem falta; apagar "dados do usuário do plugin" perde a configuração e a memória da conversa (faça backup do main-config.jsonc antes, se quiser manter).',
-  uninstallCmd: 'dsh plugin --profile {profile} remove dsh-pet-dshwe',
+  uninstallCmd: 'dsh plugin --profile {profile} remove dshpet-dshwe',
 };

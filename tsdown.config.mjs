@@ -13,12 +13,16 @@
 //      因此用 alias 把它们换成本地替身（src/standalone/shims/*）：替身只做
 //      "转调插件自己的同口径实现" 或 "明确降级"，没有任何生成/网络逻辑（细节见各文件头）。
 //      其余 @deepseek-ai/* 仍按外部处理（负向断言），避免哪天误把 DSH 代码打进产物。
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'tsdown';
 
 /** 本配置文件所在目录（= 包根） */
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)));
+
+/** 包清单名：客户端注册 id 唯一真源，构建期注入，避免改包名时遗漏导致 DSH 启动崩溃。 */
+const packageName = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')).name;
 
 /** 替换包名用的绝对路径（rolldown 的 alias 收绝对路径最稳） */
 const shim = (name) => join(packageRoot, 'src', 'standalone', 'shims', `${name}.ts`);
@@ -38,6 +42,9 @@ export default defineConfig([
     ...shared,
     entry: {
       client: 'src/client/index.ts',
+    },
+    define: {
+      __DSH_PLUGIN_ID__: JSON.stringify(packageName),
     },
     external: [/^@deepseek-ai\//, /^@electron\//, /^node:/],
     // 浏览器半侧必须能被**重复执行**：DSH 把 lib/client.js 当经典脚本加载，而 bundle

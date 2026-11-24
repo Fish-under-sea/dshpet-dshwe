@@ -11,10 +11,10 @@ import { injectPanelCss } from './styles.ts';
 import { PET_CHAT_COMMAND_ID, registerPetChatShortcut } from './shortcut.ts';
 import { disposeTip } from './tooltip.ts';
 
-/** 标签实现身份；同时也是正文与标题插槽的 key。 */
-const TAB_ID = 'dsh-pet-chat';
+/** 标签实现身份；同时也是正文与标题插槽的 key（与官方 dsh-pet 隔离，允许共存）。 */
+const TAB_ID = 'dshpet-dshwe-chat';
 /** 标签类型；`openTab` 按它打开。 */
-const TAB_KIND = 'pet-chat';
+const TAB_KIND = 'dshpet-dshwe-chat';
 /** 标签头与指南页卡片的文案。 */
 const TAB_TITLE = '桌宠对话';
 

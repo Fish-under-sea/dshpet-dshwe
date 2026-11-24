@@ -64,7 +64,7 @@ export function makeFactory(): (require: (mod: string) => any) => any {
     // 宠物 overlay 与设置页各自独立成文件，这里只组装和注册。
     const PetMulti = makePetUI({ h, useState, useEffect, useRef });
 
-    const name = 'dsh-pet-dshwe';
+    const name = 'dshpet-dshwe';
     // commandUi 声明为服务依赖，确保「/」命令服务就绪后才 apply，/pet 装饰必然注册成功。
     const inject = ['slots', 'locale', 'connection', 'remote', 'remote.commands', 'commandUi'];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- DSH 注入的 ctx（locale/slots/webServer 等 service 无静态类型）
@@ -105,8 +105,8 @@ export function makeFactory(): (require: (mod: string) => any) => any {
         'dsh-pet: notifications',
       );
 
-      // /pet 选择框：选中后提交 /pet <id>，由 host 命令落地。
-      // commandUi 已是服务依赖，但仍保留缺失时的降级提示。
+      // /pet（以及共存降级别名 /pet-dshwe）选择框：选中后提交对应命令，由 host 落地。
+      // commandUi 已是服务依赖，但仍保留缺失与重复装饰时的降级提示（与官方 dsh-pet 共存时 /pet 可能已被装饰）。
       ctx.effect(() => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- DSH 注入服务无静态类型
         const commandUi = (ctx as any).get?.('commandUi');
@@ -114,28 +114,44 @@ export function makeFactory(): (require: (mod: string) => any) => any {
           console.warn('[dsh-pet] 命令选择框不可用：commandUi 服务缺失（/pet 仍可手输 id 或名字）');
           return () => {};
         }
-        return commandUi.decorate({
-          name: 'pet',
-          available: () => true,
-          ui: {
-            kind: 'popupSelect',
-            // 选项来自当前生效宠物列表，name 已兜底。
-            options: async () =>
-              petBridge.current.map((p) => ({
-                id: p.id,
-                label: p.name || p.id,
-                detail: (p.assetRoot && p.assetRoot !== p.id ? p.assetRoot + ' / ' : '') + p.id,
-              })),
-            // 选中后提交 /pet <id>，由 host 校验并设置当前桌宠。
-            onSelect: async (option: { id: string }, session: { sessionId: string }) => {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any -- remote 无静态类型
-              await (ctx as any).remote?.commands?.execute(session.sessionId, '/pet ' + option.id, []);
-            },
-          },
-        });
+        const disposers: Array<() => void> = [];
+        for (const cmdName of ['pet', 'pet-dshwe']) {
+          try {
+            const dispose = commandUi.decorate({
+              name: cmdName,
+              available: () => true,
+              ui: {
+                kind: 'popupSelect',
+                // 选项来自当前生效宠物列表，name 已兜底。
+                options: async () =>
+                  petBridge.current.map((p) => ({
+                    id: p.id,
+                    label: p.name || p.id,
+                    detail: (p.assetRoot && p.assetRoot !== p.id ? p.assetRoot + ' / ' : '') + p.id,
+                  })),
+                // 选中后提交 /<cmdName> <id>，由 host 校验并设置当前桌宠。
+                onSelect: async (option: { id: string }, session: { sessionId: string }) => {
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- remote 无静态类型
+                  await (ctx as any).remote?.commands?.execute(session.sessionId, '/' + cmdName + ' ' + option.id, []);
+                },
+              },
+            });
+            if (typeof dispose === 'function') disposers.push(dispose);
+          } catch (error) {
+            console.warn(
+              '[dsh-pet] 命令 /' +
+                cmdName +
+                ' 选择框注册跳过：' +
+                (error instanceof Error ? error.message : String(error)),
+            );
+          }
+        }
+        return () => {
+          for (const off of disposers.splice(0).reverse()) off();
+        };
       }, 'dsh-pet: /pet picker');
 
-      // 给 /chat /pet /balance 补上「/」菜单的行标题与图标。
+      // 给 /chat /pet /balance（以及共存降级别名）补上「/」菜单的行标题与图标。
       // DSH 没有官方入口，这里包装 commandUi.candidates；命令本身的行为不受影响。
       // 依据与降级策略见 command-faces.ts。
       ctx.effect(() => {
@@ -151,10 +167,13 @@ export function makeFactory(): (require: (mod: string) => any) => any {
           new Map<string, CommandFace>([
             // 对话气泡：94 个内置图标里唯一的纯对话气泡。
             ['chat', { label: () => t('cmd.chat'), icon: icons.IconQueueOutlineRegular }],
+            ['chat-dshwe', { label: () => t('cmd.chat'), icon: icons.IconQueueOutlineRegular }],
             // 双人形：从多只桌宠里挑一只。
             ['pet', { label: () => t('cmd.pet'), icon: icons.IconUsersOutlineRegular }],
+            ['pet-dshwe', { label: () => t('cmd.pet'), icon: icons.IconUsersOutlineRegular }],
             // 仪表盘：额度与用量。
             ['balance', { label: () => t('cmd.balance'), icon: icons.IconGaugeOutlineRegular }],
+            ['balance-dshwe', { label: () => t('cmd.balance'), icon: icons.IconGaugeOutlineRegular }],
           ]),
         );
       }, 'dsh-pet: command faces');
@@ -171,17 +190,23 @@ export function makeFactory(): (require: (mod: string) => any) => any {
         return installSectionNavIcon({ label: () => t('nav'), renderSvg: () => renderIcon(icon) });
       }, 'dsh-pet: settings nav icon');
 
-      // 宠物 overlay：容器渲染多个 PetCard。
+      // 宠物 overlay：容器渲染多个 PetCard；id 与原版 dsh-pet 隔离，允许共存。
       ctx.slots.inject('shell.overlay', function* () {
-        yield ctx.slots.register({ name: 'shell.overlay', id: 'pet', order: 1000 }, () => h(PetMulti, {}));
+        yield ctx.slots.register({ name: 'shell.overlay', id: 'dshpet-dshwe', order: 1000 }, () => h(PetMulti, {}));
       });
 
-      // 设置页「桌宠配置」：大小、位置、模型，保存即时生效。
+      // 设置页「桌宠配置」：大小、位置、模型，保存即时生效；id 与原版 dsh-pet 隔离，允许共存。
       // useRef 供「AI 模型」下拉的浮层定位与外部点击判定使用。
       const PetConfigSection = makePetConfigSection({ h, useState, useEffect, useRef, useCallback, t });
       ctx.slots.inject('settings.section', function* () {
         yield ctx.slots.register(
-          { name: 'settings.section', id: 'pet-config', order: 30, label: () => t('nav'), inject: () => ({ t }) },
+          {
+            name: 'settings.section',
+            id: 'dshpet-dshwe-config',
+            order: 30,
+            label: () => t('nav'),
+            inject: () => ({ t }),
+          },
           PetConfigSection,
         );
       });

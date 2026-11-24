@@ -26,7 +26,7 @@ import { join } from 'node:path';
 import type { PetRouteDeps } from './routes/types.ts';
 
 /** 插件行 id（与 cordis.patch.yml 一致） */
-export const name = 'dsh-pet-dshwe';
+export const name = 'dshpet-dshwe';
 /** 需要注入的服务：webServer（路由）+ agentDefaultModel（当前服务商）+ credentials（凭证）+ llm（对话模型调用）+ commands（/balance 斜杠命令）+ connection（桌面 Helper「打开 AI 设置」用的已鉴权站点 URL） */
 export const inject = ['webServer', 'agentDefaultModel', 'credentials', 'llm', 'commands', 'connection'];
 
@@ -125,7 +125,7 @@ export function apply(ctx: any): void {
     workStatus,
   });
 
-  registerBalanceCommand({ ctx, effectivePetList, refreshBalance, sleep, sleepRefusalText });
+  registerBalanceCommand({ ctx, effectivePetList, log, refreshBalance, sleep, sleepRefusalText });
 
   registerLoops({
     ctx,
@@ -142,7 +142,7 @@ export function apply(ctx: any): void {
     whisperPeriodSec,
   });
 
-  registerPetCommand({ ctx, effectivePetList, petDisplayName, resolveActivePetId, setActivePetId });
+  registerPetCommand({ ctx, effectivePetList, log, petDisplayName, resolveActivePetId, setActivePetId });
 
   registerChatCommand({ ctx, chatWithPet, log, publishWhisper, resolveActivePetId, sleep, sleepRefusalText });
 

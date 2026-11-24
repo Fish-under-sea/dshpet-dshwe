@@ -230,5 +230,5 @@ export const ru: Record<Key, string> = {
   uninstallStep2: '2. Удалите сам плагин (выполните в терминале; он также убирается из слоя bundle профиля):',
   uninstallStep3:
     '3. Удалите нужные места из списка выше: кеш удалять безопасно; удаление «пользовательских данных плагина» стирает конфиг и память чата (если нужно сохранить — сначала сделайте резервную копию main-config.jsonc).',
-  uninstallCmd: 'dsh plugin --profile {profile} remove dsh-pet-dshwe',
+  uninstallCmd: 'dsh plugin --profile {profile} remove dshpet-dshwe',
 };

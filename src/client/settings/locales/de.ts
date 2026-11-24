@@ -228,5 +228,5 @@ export const de: Record<Key, string> = {
     '2. Das Plugin selbst entfernen (im Terminal ausführen; entfernt es auch aus der Bundle-Schicht des Profils):',
   uninstallStep3:
     '3. Die obigen Orte nach Bedarf löschen: Caches sind unschädlich; „Plugin-Benutzerdaten" löschen kostet Konfiguration und Chat-Gedächtnis (vorher main-config.jsonc sichern, wenn Sie es behalten wollen).',
-  uninstallCmd: 'dsh plugin --profile {profile} remove dsh-pet-dshwe',
+  uninstallCmd: 'dsh plugin --profile {profile} remove dshpet-dshwe',
 };

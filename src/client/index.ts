@@ -7,6 +7,8 @@
  */
 import { makeFactory } from './app.ts';
 
+declare const __DSH_PLUGIN_ID__: string | undefined;
+
 declare const window: {
   __ModuleLoader__: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- DSH 全局注入的模块系统契约（f(require) => module）
@@ -14,7 +16,8 @@ declare const window: {
   };
 };
 
+// 浏览器模块注册 id：构建期由 tsdown 从 package.json#name 注入并折叠为字面量，直接运行 TS 时回落同值。
 window.__ModuleLoader__.load({
-  id: 'dsh-pet-dshwe',
+  id: typeof __DSH_PLUGIN_ID__ === 'string' ? __DSH_PLUGIN_ID__ : 'dshpet-dshwe',
   factory: makeFactory(),
 });
