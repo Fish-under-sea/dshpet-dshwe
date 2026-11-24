@@ -23,7 +23,6 @@ const REASON_PLAY_REJECTED = 'play-rejected';
 const REASON_DECODE = 'decode-error';
 const REASON_SUPERSEDED = 'superseded';
 
-
 /** 资源超时（ms）：DSH WebServer 偶发 stalled，超时就丢弃本次换源。 */
 const ASSET_FETCH_TIMEOUT_MS = 10_000;
 
@@ -164,12 +163,7 @@ export function createOwnAnimation(deps: OwnAnimationDeps): OwnAnimation {
     deps.report(playbackId, status, reason);
   };
 
-  const switchTo = (
-    next: string,
-    nextOnce: boolean,
-    cuePlaybackId: string | null,
-    source?: AnimSource,
-  ): void => {
+  const switchTo = (next: string, nextOnce: boolean, cuePlaybackId: string | null, source?: AnimSource): void => {
     // 来源缺省按「带点播编号 = 外部」推断：POST /anim 的每一段都会带 playbackId。
     // 来源判定：**优先用显式标记**（WE 点播入口 playByName 会先打标），
     // 其次显式入参，最后才按点播编号推断。编号是一次性消费的、onReady 又异步，

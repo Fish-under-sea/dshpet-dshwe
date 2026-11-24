@@ -5,7 +5,7 @@
 本文是**完整契约**（参数、返回字段、边界与示例）；只要成员的一句话预览，见 [`CORDIS-API.md`](CORDIS-API.md)。
 
 ```js
-ctx.get('petApiDshwe')
+ctx.get('petApiDshwe');
 ```
 
 拿不到对应分组 = 你在另一半，或 dsh-pet-dshwe 未启用 / 版本过旧。
@@ -18,17 +18,17 @@ ctx.get('petApiDshwe')
 
 **参数**
 
-| 名称 | 类型 | 说明 |
-| --- | --- | --- |
+| 名称    | 类型   | 说明    |
+| ------- | ------ | ------- |
 | `petId` | string | 宠物 id |
 
 **返回**：`{ x, y, facing } \| null`
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `x` | number | 中心点横坐标，视口归一化 0–1 |
-| `y` | number | 中心点纵坐标，视口归一化 0–1 |
-| `facing` | `left` \| `right` | 朝向 |
+| 字段     | 类型              | 说明                         |
+| -------- | ----------------- | ---------------------------- |
+| `x`      | number            | 中心点横坐标，视口归一化 0–1 |
+| `y`      | number            | 中心点纵坐标，视口归一化 0–1 |
+| `facing` | `left` \| `right` | 朝向                         |
 
 `null`：这一页没有这只宠物。
 
@@ -41,20 +41,20 @@ ctx.get('petApiDshwe').pose('main');
 
 **参数**
 
-| 名称 | 类型 | 说明 |
-| --- | --- | --- |
+| 名称    | 类型   | 说明    |
+| ------- | ------ | ------- |
 | `petId` | string | 宠物 id |
 
 **返回**：`{ playbackId, anim, currentTime, duration, paused, buffering } \| null`
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `playbackId` | `string \| null` | 本次播放编号；自播动画（随机走位 / 点击 / 碎碎念…）为 `null` |
-| `anim` | string | 当前动画：池内动作给名字（`walk`），`url` 点播给该地址 |
-| `currentTime` | number | 当前播放位置，秒 |
-| `duration` | number | 视频总长，秒；元数据未就绪时为 `0` |
-| `paused` | boolean | 是否暂停；播完也是 `true` |
-| `buffering` | boolean | 是否在缓冲（`readyState < 3` 或正在 seek） |
+| 字段          | 类型             | 说明                                                         |
+| ------------- | ---------------- | ------------------------------------------------------------ |
+| `playbackId`  | `string \| null` | 本次播放编号；自播动画（随机走位 / 点击 / 碎碎念…）为 `null` |
+| `anim`        | string           | 当前动画：池内动作给名字（`walk`），`url` 点播给该地址       |
+| `currentTime` | number           | 当前播放位置，秒                                             |
+| `duration`    | number           | 视频总长，秒；元数据未就绪时为 `0`                           |
+| `paused`      | boolean          | 是否暂停；播完也是 `true`                                    |
+| `buffering`   | boolean          | 是否在缓冲（`readyState < 3` 或正在 seek）                   |
 
 `null`：这一页没有这只宠物。
 
@@ -69,11 +69,11 @@ ctx.get('petApiDshwe').progress('main');
 
 **返回**：`PollState | null` —— 本页最近一拍的轮询状态，与 `GET /state` 的响应体同形；`/state` 首拍还没回来时为 `null`。
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `counter` | number | 整份状态的版本号；任意叶子被写入都递增 |
-| `sections` | `Record<SectionName, StateLeaf>` | 全局段：`balance` / `workStatus` / `notify` / `config` / `menu` |
-| `pets` | `Record<petId, Record<PetLeafName, StateLeaf>>` | 每只宠物的叶子：`say` / `anim` / `position` / `throw` / `lock` |
+| 字段       | 类型                                            | 说明                                                            |
+| ---------- | ----------------------------------------------- | --------------------------------------------------------------- |
+| `counter`  | number                                          | 整份状态的版本号；任意叶子被写入都递增                          |
+| `sections` | `Record<SectionName, StateLeaf>`                | 全局段：`balance` / `workStatus` / `notify` / `config` / `menu` |
+| `pets`     | `Record<petId, Record<PetLeafName, StateLeaf>>` | 每只宠物的叶子：`say` / `anim` / `position` / `throw` / `lock`  |
 
 每个叶子都是 `{ counter, data }`：`counter` 变了就说明这一项变过，`data` 是它当前的值（`null` = 还没写过）。
 
@@ -95,16 +95,16 @@ if (s) {
 
 **参数**
 
-| 名称 | 类型 | 说明 |
-| --- | --- | --- |
+| 名称    | 类型   | 说明                   |
+| ------- | ------ | ---------------------- |
 | `owner` | string | 注册菜单项时用的 owner |
 
 **返回**：与 `GET /menu/events` 的响应体同形。
 
-| 形态 | 内容 |
-| --- | --- |
-| 成功 | `{ ok: true, events: Record<label, petId \| null> }` |
-| 未知 owner | `{ ok: false, reason: 'unknown-owner' }` |
+| 形态       | 内容                                                 |
+| ---------- | ---------------------------------------------------- |
+| 成功       | `{ ok: true, events: Record<label, petId \| null> }` |
+| 未知 owner | `{ ok: false, reason: 'unknown-owner' }`             |
 
 `events` 覆盖本页可见的全部菜单项：值是 `petId` 表示这一项被点过（点在哪只宠物上），`null` 表示没被点过。
 
@@ -129,9 +129,9 @@ if (res.ok) {
 
 **参数**
 
-| 名称 | 类型 | 说明 |
-| --- | --- | --- |
-| `id` | string | 服务商 id，必须与 DSH 报告的 provider 一致 |
+| 名称    | 类型     | 说明                                                           |
+| ------- | -------- | -------------------------------------------------------------- |
+| `id`    | string   | 服务商 id，必须与 DSH 报告的 provider 一致                     |
 | `fetch` | function | 取数；入参只有 `{ provider }`（没有 key、没有 resolveAccount） |
 
 **返回**：`() => void`，注销函数。配合 `ctx.effect` 使用，插件卸载时自动注销。
@@ -140,12 +140,12 @@ if (res.ok) {
 
 **`fetch` 返回**：`ok` 恒为 `true`，失败一律 `throw`（宿主统一落成 `fetch-error`）。
 
-| shape | data |
-| --- | --- |
-| `windows` | `{ monthly, rolling?, weekly?, *CapUsd?, *ResetsAt?, rollingLabel? }` |
-| `money` | `{ wallets: [{ currency, total, granted, toppedUp, fullBalance? }], tier? }` |
-| `points` | `{ unit, total, full? }` |
-| `custom` | 节点树：`{ views: CustomNode[], percent? }` 或 `{ rows: CustomNode, detailRows?: CustomNode, percent? }`，见下 |
+| shape     | data                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| `windows` | `{ monthly, rolling?, weekly?, *CapUsd?, *ResetsAt?, rollingLabel? }`                                          |
+| `money`   | `{ wallets: [{ currency, total, granted, toppedUp, fullBalance? }], tier? }`                                   |
+| `points`  | `{ unit, total, full? }`                                                                                       |
+| `custom`  | 节点树：`{ views: CustomNode[], percent? }` 或 `{ rows: CustomNode, detailRows?: CustomNode, percent? }`，见下 |
 
 ```js
 export const inject = ['petApiDshwe'];
@@ -158,7 +158,12 @@ export function apply(ctx) {
         const res = await fetch('http://127.0.0.1:8080/v1/credits', { signal: AbortSignal.timeout(20_000) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const j = await res.json();
-        return { ok: true, provider, shape: 'points', data: { unit: '积分', total: String(j.remaining), full: String(j.limit) } };
+        return {
+          ok: true,
+          provider,
+          shape: 'points',
+          data: { unit: '积分', total: String(j.remaining), full: String(j.limit) },
+        };
       },
     }),
   );
@@ -173,22 +178,22 @@ export function apply(ctx) {
 
 两种写法（`views` 优先；两种都给时忽略 `rows`）：
 
-| 写法 | 形状 | 页数 |
-| --- | --- | --- |
-| 多页 | `{ views: CustomNode[], percent? }` | 最多 4 页；点击循环切页，末页回第一页 |
-| 老两页 | `{ rows: CustomNode, detailRows?: CustomNode, percent? }` | 合成 1–2 页；只有一页时气泡不可点 |
+| 写法   | 形状                                                      | 页数                                  |
+| ------ | --------------------------------------------------------- | ------------------------------------- |
+| 多页   | `{ views: CustomNode[], percent? }`                       | 最多 4 页；点击循环切页，末页回第一页 |
+| 老两页 | `{ rows: CustomNode, detailRows?: CustomNode, percent? }` | 合成 1–2 页；只有一页时气泡不可点     |
 
 `percent` 是已用百分比，驱动余额档位动画：越界夹到 0–100；缺省或非有限数则不播动画。
 
 节点字段：
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `tag` | `div` \| `span` \| `i` \| `b` \| `strong` \| `em` \| `img` | 白名单之外的标签会让整页作废 |
-| `text` | string | 文本片段，先于子节点渲染 |
-| `src` | string | 仅 `img` 有效，只收 `http` / `https` |
-| `style` | `Record<string, string>` | 内联样式，键为 camelCase，解析层按白名单过滤 |
-| `children` | `CustomNode[]` | 子节点 |
+| 字段       | 类型                                                       | 说明                                         |
+| ---------- | ---------------------------------------------------------- | -------------------------------------------- |
+| `tag`      | `div` \| `span` \| `i` \| `b` \| `strong` \| `em` \| `img` | 白名单之外的标签会让整页作废                 |
+| `text`     | string                                                     | 文本片段，先于子节点渲染                     |
+| `src`      | string                                                     | 仅 `img` 有效，只收 `http` / `https`         |
+| `style`    | `Record<string, string>`                                   | 内联样式，键为 camelCase，解析层按白名单过滤 |
+| `children` | `CustomNode[]`                                             | 子节点                                       |
 
 限额（超过即整页作废）：深度 6、全树 200 节点、单节点 24 个子节点、页数 4。单段文本超过 120 字符**截断**；单个样式值超过 64 字符只丢该属性；`src` 超过 512 字符无效。
 
@@ -231,9 +236,9 @@ ctx.effect(() =>
 
 **返回**：`{ builtin, external }`
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `builtin` | string[] | 内置服务商 id |
+| 字段       | 类型     | 说明            |
+| ---------- | -------- | --------------- |
+| `builtin`  | string[] | 内置服务商 id   |
 | `external` | string[] | 第三方已注册 id |
 
 ```js
@@ -247,11 +252,11 @@ ctx.get('petApiDshwe').balance.list();
 
 **参数**
 
-| 名称 | 类型 | 说明 |
-| --- | --- | --- |
-| `id` | string | 唯一标识；参与缓存键，换实现不会命中旧音频。不能与内置实现同名（`edge`） |
-| `name` | string | 展示名，只用于排障 |
-| `synthesize` | function | 入参 `{ text, rate }`，返回 mp3 字节（`Uint8Array`） |
+| 名称         | 类型     | 说明                                                                     |
+| ------------ | -------- | ------------------------------------------------------------------------ |
+| `id`         | string   | 唯一标识；参与缓存键，换实现不会命中旧音频。不能与内置实现同名（`edge`） |
+| `name`       | string   | 展示名，只用于排障                                                       |
+| `synthesize` | function | 入参 `{ text, rate }`，返回 mp3 字节（`Uint8Array`）                     |
 
 **返回**：`() => void`，注销函数。配合 `ctx.effect` 使用，插件卸载时自动注销。
 
@@ -295,9 +300,9 @@ export function apply(ctx) {
 
 **返回**：`{ builtin, external }`
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `builtin` | string[] | 内置实现 id（目前只有 `edge`） |
+| 字段       | 类型     | 说明                                  |
+| ---------- | -------- | ------------------------------------- |
+| `builtin`  | string[] | 内置实现 id（目前只有 `edge`）        |
 | `external` | string[] | 当前生效的第三方 id；没注册则为空数组 |
 
 ```js

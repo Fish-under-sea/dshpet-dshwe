@@ -48,9 +48,7 @@ export async function runStatePoll(deps: StatePollDeps): Promise<void> {
     });
     try {
       state = await deps.fetch(
-        longPoll && since !== undefined
-          ? { since, timeoutMs: deps.waitMs, signal: controller.signal }
-          : undefined,
+        longPoll && since !== undefined ? { since, timeoutMs: deps.waitMs, signal: controller.signal } : undefined,
       );
     } catch {
       /* 轻量轮询失败/被唤醒中止都静默，下一拍再试。 */

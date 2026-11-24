@@ -337,7 +337,10 @@ describe('createOwnAnimation —— 冻结暂停当前 + 白名单放行外部�
     assert.equal(h.anim.frontVideo(), h.videoA, '第二段仍要换到前台');
     assert.equal(h.videoA.playCalls, 1, '第二段必须开播');
     // 两段都报过 playing，最后一条是第二段。
-    assert.deepEqual(h.reports.map((r) => r.id + ':' + r.status), ['pb-1:playing', 'pb-1:cancelled', 'pb-2:playing']);
+    assert.deepEqual(
+      h.reports.map((r) => r.id + ':' + r.status),
+      ['pb-1:playing', 'pb-1:cancelled', 'pb-2:playing'],
+    );
   });
 
   test.skip('冻结期间到达的自主换源不升前台（已停用：见上条）', () => {
@@ -359,15 +362,27 @@ describe('createOwnAnimation —— 冻结暂停当前 + 白名单放行外部�
     const hub = {
       ownAnim: { isFrozen: () => true },
       cfg: () => ({ id: 'pet-1', animationWeights: {}, fixedEnabled: false }),
-      anims: () => ({ idle: ['idle1'], turn: ['turn1'], drag: [], clicks: [], moves: { default: {}, actions: [] }, categories: [], events: {} }),
+      anims: () => ({
+        idle: ['idle1'],
+        turn: ['turn1'],
+        drag: [],
+        clicks: [],
+        moves: { default: {}, actions: [] },
+        categories: [],
+        events: {},
+      }),
       card: {
         animRef: { current: 'idle1' },
         facingRef: { current: 'left' },
         state: { facing: 'left' },
         actions: {
-          setAnim: () => { setAnimCalls += 1; },
+          setAnim: () => {
+            setAnimCalls += 1;
+          },
           setOnce: () => {},
-          bumpSeq: () => { bumpSeqCalls += 1; },
+          bumpSeq: () => {
+            bumpSeqCalls += 1;
+          },
           setFacing: () => {},
         },
       },
@@ -376,7 +391,7 @@ describe('createOwnAnimation —— 冻结暂停当前 + 白名单放行外部�
       sleeping: () => false,
       bubble: {},
     } as unknown as Parameters<ReturnType<typeof createAnimationFlow>>[0];
-    const useAnimationFlow = createAnimationFlow({ useRef: <T,>(initial: T) => ({ current: initial }) });
+    const useAnimationFlow = createAnimationFlow({ useRef: <T>(initial: T) => ({ current: initial }) });
     const flow = useAnimationFlow(hub as never, null);
     flow.pickNext();
     assert.equal(setAnimCalls, 0, '冻结时自主随机链不得换源');

@@ -103,7 +103,10 @@ const bubbleCss = [
 
 /** 注入气泡样式，每页只注入一次。 */
 function injectBubbleCss(): void {
-  if (typeof document !== 'undefined' && document.querySelector('style[data-plugin-css="dsh-pet-dshwe/bubble"]') === null) {
+  if (
+    typeof document !== 'undefined' &&
+    document.querySelector('style[data-plugin-css="dsh-pet-dshwe/bubble"]') === null
+  ) {
     const tag = document.createElement('style');
     tag.dataset.plugin = 'dsh-pet-dshwe';
     tag.dataset.pluginCss = 'dsh-pet-dshwe/bubble';

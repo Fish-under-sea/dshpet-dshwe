@@ -19,9 +19,7 @@ import { spawnSync } from 'node:child_process';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-const tgzPath = process.argv[2]
-  ? resolve(process.argv[2])
-  : join(ROOT, 'artifacts', `${PKG.name}-${PKG.version}.tgz`);
+const tgzPath = process.argv[2] ? resolve(process.argv[2]) : join(ROOT, 'artifacts', `${PKG.name}-${PKG.version}.tgz`);
 
 const work = join(ROOT, 'artifacts', '_install-check');
 rmSync(work, { recursive: true, force: true });

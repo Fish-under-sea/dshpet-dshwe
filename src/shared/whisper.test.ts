@@ -52,7 +52,10 @@ describe('memeImageUrl —— 表情包图片地址', () => {
   });
 
   test('不得出现重复的 /dsh-pet-dshwe-7340 段（桌面端图裂的成因）', () => {
-    for (const base of ['dsh-pet-dshwe-bridge://dsh-pet-dshwe/dsh-pet-dshwe-7340', 'http://127.0.0.1:8080/dsh-pet-dshwe-7340']) {
+    for (const base of [
+      'dsh-pet-dshwe-bridge://dsh-pet-dshwe/dsh-pet-dshwe-7340',
+      'http://127.0.0.1:8080/dsh-pet-dshwe-7340',
+    ]) {
       const url = memeImageUrl('可爱', base);
       assert.equal(url.split('/dsh-pet-dshwe-7340').length - 1, 1, url);
     }

@@ -66,7 +66,10 @@ test('encoded private routes still require a capability; invalid encodings fail 
     assert.equal(res.status, 400);
   }
   assert.equal(
-    security.authorize(request({}, '/dsh-pet-dshwe-7340/thumb/main/%E7%9C%8B.webm'), response() as unknown as ServerResponse),
+    security.authorize(
+      request({}, '/dsh-pet-dshwe-7340/thumb/main/%E7%9C%8B.webm'),
+      response() as unknown as ServerResponse,
+    ),
     true,
   );
 });
@@ -166,7 +169,12 @@ test('only minimal health, settings shell and known media GET are public; public
     );
     assert.equal(security.authorize(request({}, path, 'POST'), response() as unknown as ServerResponse), false, path);
   }
-  for (const path of ['/standalone-ai/settings', '/dsh-pet-dshwe-7340/whisper', '/dsh-pet-dshwe-7340/chat', '/shutdown']) {
+  for (const path of [
+    '/standalone-ai/settings',
+    '/dsh-pet-dshwe-7340/whisper',
+    '/dsh-pet-dshwe-7340/chat',
+    '/shutdown',
+  ]) {
     assert.equal(security.authorize(request({}, path), response() as unknown as ServerResponse), false, path);
   }
   for (const path of ['/dsh-pet-dshwe-7340/config', '/dsh-pet-dshwe-7340/state']) {
