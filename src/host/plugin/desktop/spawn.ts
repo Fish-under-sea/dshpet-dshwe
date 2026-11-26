@@ -11,6 +11,7 @@ import { PACKAGE_ROOT } from '../../paths.ts';
 import type { DesktopHelperDeps } from './types.ts';
 import type { DesktopPets } from './pets.ts';
 import { toBridgeResponse } from './bridge-response.ts';
+import { getOptionalService, resolveWebServerOrigin, tryResolveDesktopSiteUrl } from './site-url.ts';
 import {
   HelperProcess,
   defaultElectronExe,
@@ -20,12 +21,25 @@ import {
   resolveElectronPath,
 } from '../../helper-process.ts';
 
+/** 构造 HelperProcess 所需的选项类型。 */
+export type HelperSpawnOptions = NonNullable<ConstructorParameters<typeof HelperProcess>[0]>;
+
+/** Helper 进程最小控制面（默认由 HelperProcess 提供，允许调用方注入替身）。 */
+export interface HelperProcessLike {
+  start(): void;
+  stop(reason?: string): void;
+  stopAndWait(reason?: string): Promise<void>;
+}
+
 /** DesktopSpawn的输入。 */
 export type DesktopSpawnInput = Pick<
   DesktopHelperDeps,
   'ctx' | 'getHandlePetRoute' | 'log' | 'reportDownload' | 'thumbUserRoot'
 > &
-  Pick<DesktopPets, 'getHasDesktopPet' | 'desktopPetList' | 'getTrayOn'>;
+  Pick<DesktopPets, 'getHasDesktopPet' | 'desktopPetList' | 'getTrayOn'> & {
+    /** 可选的 Helper 构造器（默认创建真实 HelperProcess）。 */
+    createHelper?: (options: HelperSpawnOptions, log: DesktopHelperDeps['log']) => HelperProcessLike;
+  };
 
 /** 宿主是不是 DSH 桌面应用（Electron 宿主）。 */
 const isDesktopHost = (): boolean => Boolean(process.versions.electron);
@@ -51,14 +65,32 @@ export function resolveOpenTarget(siteUrl: string, desktopHost: boolean): OpenTa
  * 创建 Helper 进程的拉起与停止句柄：进程内宿主直接跳过，其余按需下载 Electron 后 spawn 并退避重试。
  */
 export function createDesktopSpawn(deps: DesktopSpawnInput) {
-  const { ctx, getHandlePetRoute, log, reportDownload, thumbUserRoot, getHasDesktopPet, desktopPetList, getTrayOn } =
-    deps;
+  const {
+    ctx,
+    getHandlePetRoute,
+    log,
+    reportDownload,
+    thumbUserRoot,
+    getHasDesktopPet,
+    desktopPetList,
+    getTrayOn,
+    createHelper,
+  } = deps;
+
+  const makeHelper =
+    createHelper ??
+    ((options: HelperSpawnOptions, logger: DesktopHelperDeps['log']): HelperProcessLike =>
+      new HelperProcess(options, logger));
 
   let desktopModeEverActive = false;
 
-  let helper: HelperProcess | undefined;
+  let helper: HelperProcessLike | undefined;
 
   let startRetryTimer: NodeJS.Timeout | undefined;
+
+  let authWaitDone = false;
+
+  let authWaitCancel: (() => void) | undefined;
 
   let electronEnsure: Promise<void> | undefined;
 
@@ -74,7 +106,7 @@ export function createDesktopSpawn(deps: DesktopSpawnInput) {
 
   const launchHelper = (electronPath: string | undefined): void => {
     if (inProcessHost) return; // 应用模式：窗口由本进程建，绝不 spawn
-    if (helper || disposed) return;
+    if (helper || disposed || authWaitCancel) return;
     // 无桌面宠物时：只有「桌面模式曾启用过且托盘还开着」才值得为托盘常驻，否则不启动
     if (!getHasDesktopPet() && !(desktopModeEverActive && getTrayOn())) return;
     const port = typeof ctx.webServer?.port === 'number' ? ctx.webServer.port : 0;
@@ -101,16 +133,58 @@ export function createDesktopSpawn(deps: DesktopSpawnInput) {
       return;
     }
     portWaitAttempts = 0;
-    const origin = `http://127.0.0.1:${port}`;
-    // 右键「打开网站」交出去的是裸 origin：DSH 只在 `GET /` 接受本进程的启动令牌，换发绑定 authority
-    // 的签名 Cookie，其余请求一律 401（默认浏览器没有该 authority 的 Cookie 时必然打不开）。
-    // 令牌等价登录态：只经子进程环境变量递到 helper 内存，不落盘、不进日志；authority 必须保持
-    // 127.0.0.1（与 localhost 算两套 Cookie），故传 origin 而不是另拼地址。
-    const siteUrl = ctx.connection.authenticatedUrl(origin);
+    // 用宿主自报的监听地址，不写死 loopback：DSH 拒绝通配地址，host 可能是具体网卡或 TLS；
+    // getOrigin() 缺失或抛错（带 zone 的 IPv6）时退回 loopback，不拖垮 Helper 拉起。
+    const origin = resolveWebServerOrigin(ctx.webServer, port);
+    // 右键「打开网站」交出去的是裸 origin：DSH 只在 `GET /` 接受本进程的启动令牌，换发绑定该 authority
+    // 的签名 Cookie，其余请求一律 401，故传 origin 而不是另拼地址。DSH <= 0.2.2 由 connection.authenticatedUrl
+    // 提供，0.2.3-alpha.2+ 改为同步事件 webserver/entry-url。令牌等价登录态：只经子进程环境变量递到 helper 内存，
+    // 不落盘、不进日志。
+    const resolvedSiteUrl = tryResolveDesktopSiteUrl(ctx, origin);
+    if (resolvedSiteUrl === undefined && !authWaitDone) {
+      // DSH 0.2.3+ 的 host-authentication-token 异步初始化凭据后再挂 webserver/entry-url 监听；
+      // 启动期若本插件早于它激活，先等一次 loader.await()（带 2s 上限）再重查，避免误落裸 origin 导致 401。
+      const loader = getOptionalService(ctx, 'loader') as { await?: unknown } | undefined;
+      if (typeof loader?.await === 'function') {
+        let active = true;
+        let timer: NodeJS.Timeout | undefined;
+        const cancel = (): void => {
+          active = false;
+          if (timer) {
+            clearTimeout(timer);
+            timer = undefined;
+          }
+        };
+        authWaitCancel = cancel;
+        const resume = (): void => {
+          if (!active) return;
+          cancel();
+          authWaitCancel = undefined;
+          authWaitDone = true;
+          launchHelper(electronPath);
+        };
+        timer = setTimeout(resume, 2000);
+        timer.unref?.();
+        try {
+          void Promise.resolve((loader.await as () => unknown)()).then(resume, resume);
+          return;
+        } catch {
+          cancel();
+          authWaitCancel = undefined;
+          authWaitDone = true;
+        }
+      }
+    }
+    if (resolvedSiteUrl === undefined) {
+      log.warn(
+        '[dsh-pet] 未从宿主获取到已鉴权站点地址（connection.authenticatedUrl 缺失且 webserver/entry-url 未返回有效入口），回落裸 origin',
+      );
+    }
+    const siteUrl = resolvedSiteUrl ?? origin;
     // 桌面渲染端也从同一份 handlePetRoute 拿成品配置（每只宠物一个局部小窗口；经管道，不走 HTTP——
     // DSH Desktop 2.0.3+ 会拦插件自拉进程的裸 HTTP 请求，浏览器访问闸门只放行带令牌的请求）
     const configUrl = `${origin}${ROUTE_SEGMENT}/config`;
-    helper = new HelperProcess(
+    helper = makeHelper(
       {
         electronPath,
         env: {
@@ -149,7 +223,7 @@ export function createDesktopSpawn(deps: DesktopSpawnInput) {
 
   const startHelper = (): void => {
     if (inProcessHost) return; // 应用模式：不探测、不下载 Electron
-    if (helper || electronEnsure || disposed) return;
+    if (helper || electronEnsure || authWaitCancel || disposed) return;
     if (!getHasDesktopPet() && !(desktopModeEverActive && getTrayOn())) {
       // 诊断日志（issue #168）：这条短路不打日志，就是「桌面模式凭空消失：无进程、无目录、无提示」
       // 的直接成因。用 info 而非 warn——纯网页用户这是正常状态；只打一次避免刷屏。
@@ -212,6 +286,8 @@ export function createDesktopSpawn(deps: DesktopSpawnInput) {
       clearTimeout(startRetryTimer);
       startRetryTimer = undefined;
     }
+    authWaitCancel?.();
+    authWaitCancel = undefined;
     helper?.stop(reason);
     helper = undefined;
   };
@@ -221,6 +297,8 @@ export function createDesktopSpawn(deps: DesktopSpawnInput) {
       clearTimeout(startRetryTimer);
       startRetryTimer = undefined;
     }
+    authWaitCancel?.();
+    authWaitCancel = undefined;
     const old = helper;
     helper = undefined;
     await old?.stopAndWait(reason);
@@ -234,6 +312,8 @@ export function createDesktopSpawn(deps: DesktopSpawnInput) {
 
   const markDisposed = (): void => {
     disposed = true;
+    authWaitCancel?.();
+    authWaitCancel = undefined;
   };
 
   return { startHelper, stopHelper, stopHelperAndWait, markDisposed, assetRootFor, userRootFor };
