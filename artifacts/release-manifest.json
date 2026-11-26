@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "generatedAt": "2026-11-24T05:03:40.703Z",
+  "generatedAt": "2026-11-26T12:08:57.965Z",
   "package": {
     "name": "dshpet-dshwe",
-    "version": "0.4.1",
+    "version": "0.4.2",
     "main": "lib/index.js",
     "clientExport": "./lib/client.js",
     "bin": {
@@ -13,33 +13,33 @@
     "license": "MIT"
   },
   "artifact": {
-    "file": "dshpet-dshwe-0.4.1.tgz",
-    "repoRelativePath": "artifacts/dshpet-dshwe-0.4.1.tgz",
+    "file": "dshpet-dshwe-0.4.2.tgz",
+    "repoRelativePath": "artifacts/dshpet-dshwe-0.4.2.tgz",
     "contentType": "application/gzip",
-    "bytes": 85040575,
-    "sha256": "e85295042c7251b25efafd3f5f9971767493649f2e075c8f28440a123a7c9b57"
+    "bytes": 85069771,
+    "sha256": "5630b4f3532c87bb480a4a8d15e78a2e4d61c8a9e917ff8bb992593205e6da9e"
   },
   "compatibility": {
     "node": ">=22.12.0",
     "dsh": {
-      "rangeHint": ">=0.2.2-rc.3（已声明 compatible：0.2.2-rc.3 / 0.2.2-rc.4 / 0.2.2-rc.5）",
+      "rangeHint": ">=0.2.2-rc.4（已声明 compatible：0.2.2-rc.4 / 0.2.2-rc.5 / 0.2.3-alpha.2）",
       "declared": {
-        "0.2.2-rc.3": "compatible",
         "0.2.2-rc.4": "compatible",
-        "0.2.2-rc.5": "compatible"
+        "0.2.2-rc.5": "compatible",
+        "0.2.3-alpha.2": "compatible"
       }
     },
     "peerDependencies": {
       "@deepseek-ai/cordis": "^4.0.4",
-      "@deepseek-ai/dsh-agent-default-model": "^0.2.0-rc.1",
-      "@deepseek-ai/dsh-client-connection": "^0.2.0-rc.1",
-      "@deepseek-ai/dsh-client-ui-primitives": "^0.2.0-rc.1",
-      "@deepseek-ai/dsh-client-ui-slots": "^0.2.0-rc.1",
-      "@deepseek-ai/dsh-commands": "^0.2.0-rc.1",
-      "@deepseek-ai/dsh-credentials": "^0.2.0-rc.1",
-      "@deepseek-ai/dsh-home-paths": "^0.2.0-rc.1",
-      "@deepseek-ai/dsh-host-webserver": "^0.2.0-rc.1",
-      "@deepseek-ai/dsh-llm": "^0.2.0-rc.1",
+      "@deepseek-ai/dsh-agent-default-model": "^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.1 || ^0.2.3-alpha.1",
+      "@deepseek-ai/dsh-client-connection": "^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.1 || ^0.2.3-alpha.1",
+      "@deepseek-ai/dsh-client-ui-primitives": "^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.1 || ^0.2.3-alpha.1",
+      "@deepseek-ai/dsh-client-ui-slots": "^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.1 || ^0.2.3-alpha.1",
+      "@deepseek-ai/dsh-commands": "^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.1 || ^0.2.3-alpha.1",
+      "@deepseek-ai/dsh-credentials": "^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.1 || ^0.2.3-alpha.1",
+      "@deepseek-ai/dsh-home-paths": "^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.1 || ^0.2.3-alpha.1",
+      "@deepseek-ai/dsh-host-webserver": "^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.1 || ^0.2.3-alpha.1",
+      "@deepseek-ai/dsh-llm": "^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.1 || ^0.2.3-alpha.1",
       "react": "^18.2.0",
       "react-dom": "^18.2.0"
     },
@@ -72,18 +72,18 @@
   ],
   "checks": {
     "releaseCheck": "pass",
-    "entryCount": 835,
+    "entryCount": 839,
     "topLevelRoots": {
       "LICENSE": 1,
       "README.md": 1,
       "README.upstream.md": 1,
       "assets": 162,
       "cordis.patch.yml": 1,
-      "lib": 305,
+      "lib": 308,
       "package.json": 1,
       "runtime": 31,
       "scripts": 1,
-      "src": 331
+      "src": 332
     }
   },
   "provenance": {

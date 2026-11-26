@@ -45,11 +45,11 @@
 | 项目                   | 值                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | 基于上游 `dsh-pet`     | [`PC2005-cloud/dsh-pet@3ec5f5f`](https://github.com/PC2005-cloud/dsh-pet/commit/3ec5f5f)（2026-10-30） |
-| 本包版本               | `0.4.1`（2026-11-24）                                                                                  |
+| 本包版本               | `0.4.2`（2026-11-26）                                                                                  |
 | 联动的 DSHWE 版本      | `dsh-plugin-wallpaper-engine >= 1.4.2`（`pet-link`）                                                   |
 | 依赖的 `link` 协议版本 | `link.version = 4`（不匹配时自动回落原生吉祥物）                                                       |
-| 验证过的 DSH 版本      | `0.2.2-rc.3` / `0.2.2-rc.4` / `0.2.2-rc.5`                                                             |
-| 上次同步上游           | `2026-10-30`（`3ec5f5f`）                                                                              |
+| 兼容声明的 DSH 版本    | `0.2.2-rc.4` / `0.2.2-rc.5` / `0.2.3-alpha.2`                                                          |
+| 上次同步上游           | `2026-10-30`（`3ec5f5f`；另按 issue 摘取 `46b51e0` / `8306e18` 兼容修复）                              |
 | 维护策略               | 按 issue 驱动同步上游，不承诺定期节奏                                                                  |
 
 > [!TIP]
@@ -193,6 +193,7 @@ dshpet-dshwe/
 - 段推进改为**固定时长**（与旧版内置实现 `petLinkDrain` 的 `readyAt` 口径一致）
 - 补齐与官方 `dsh-pet` 的共存隔离（客户端插槽、侧栏标签、字典命名空间与斜杠命令自动降级）
 - 新增构建期与发布前守卫：强制校验 `lib/client.js` 注册 ID、`cordis.patch.yml` 与 `package.json#name` 一致
+- 兼容 DSH `0.2.3-alpha.2`：桌面 Helper 站点鉴权入口改由 `connection.authenticatedUrl` / `webserver/entry-url` 双路径解析，补齐 `webServer.getOrigin()` 跟随、`loader.await()` 启动竞态防护及 `@deepseek-ai/dsh-*` `peerDependencies` 兼容范围扩展
 - 修复：碎碎念在联动执行期间抢动画、上锁时暂停画面导致「动画被锁住」等问题
 
 <h3>许可</h3>

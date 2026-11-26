@@ -40,7 +40,7 @@ dsh plugin --profile web add dshpet-dshwe
 dsh plugin --profile desktop add dshpet-dshwe
 ```
 
-> **兼容性**：本插件当前已验证支持 dsh **`0.2.2-rc.3` ～ `0.2.2-rc.5`**（`dsh --version` 可查看你的版本）。其他版本如遇问题欢迎反馈。
+> **兼容性**：本插件当前已兼容 dsh **`0.2.2-rc.4` ～ `0.2.3-alpha.2`**（已声明 `0.2.2-rc.4` / `0.2.2-rc.5` / `0.2.3-alpha.2`，`peerDependencies` 覆盖 `0.2.0-rc.*` ～ `0.2.3-alpha.*`；`dsh --version` 可查看你的版本）。其他版本如遇问题欢迎反馈。
 
 ## 方式三：从源码安装（clone 本仓库后）
 

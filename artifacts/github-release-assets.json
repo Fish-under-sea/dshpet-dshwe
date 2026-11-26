@@ -1,14 +1,14 @@
 {
-  "tag": "v0.4.1（本地清单，尚未创建 tag）",
-  "release_title": "dshpet-dshwe v0.4.1",
+  "tag": "v0.4.2（本地清单，尚未创建 tag）",
+  "release_title": "dshpet-dshwe v0.4.2",
   "assets": [
     {
-      "name": "dshpet-dshwe-0.4.1.tgz",
-      "path": "artifacts/dshpet-dshwe-0.4.1.tgz",
+      "name": "dshpet-dshwe-0.4.2.tgz",
+      "path": "artifacts/dshpet-dshwe-0.4.2.tgz",
       "contentType": "application/gzip",
-      "bytes": 85040575,
-      "sha256": "e85295042c7251b25efafd3f5f9971767493649f2e075c8f28440a123a7c9b57",
-      "uploadUrlPlaceholder": "https://github.com/Fish-under-sea/dshpet-dshwe/releases/download/v0.4.1/dshpet-dshwe-0.4.1.tgz"
+      "bytes": 85069771,
+      "sha256": "5630b4f3532c87bb480a4a8d15e78a2e4d61c8a9e917ff8bb992593205e6da9e",
+      "uploadUrlPlaceholder": "https://github.com/Fish-under-sea/dshpet-dshwe/releases/download/v0.4.2/dshpet-dshwe-0.4.2.tgz"
     }
   ],
   "checklist": [

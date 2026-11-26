@@ -1,37 +1,37 @@
-# dshpet-dshwe v0.4.1 发布说明（本地预发布产物）
+# dshpet-dshwe v0.4.2 发布说明（本地预发布产物）
 
-> 本文件由 `scripts/release.mjs` 生成于 2026-11-24T05:03:40.703Z。
+> 本文件由 `scripts/release.mjs` 生成于 2026-11-26T12:08:57.965Z。
 > **本轮不对外发布**：未 `npm publish`、未 `git push`、未打 tag。以下为可供下载按钮 / M4 消费的本地产物。
 
 ## 产物
 
 | 项       | 值                                                                 |
 | -------- | ------------------------------------------------------------------ |
-| 文件名   | `dshpet-dshwe-0.4.1.tgz`                                           |
-| 路径     | `artifacts/dshpet-dshwe-0.4.1.tgz`                                 |
-| 字节数   | 85040575                                                           |
-| SHA-256  | `e85295042c7251b25efafd3f5f9971767493649f2e075c8f28440a123a7c9b57` |
+| 文件名   | `dshpet-dshwe-0.4.2.tgz`                                           |
+| 路径     | `artifacts/dshpet-dshwe-0.4.2.tgz`                                 |
+| 字节数   | 85069771                                                           |
+| SHA-256  | `5630b4f3532c87bb480a4a8d15e78a2e4d61c8a9e917ff8bb992593205e6da9e` |
 | 内容类型 | application/gzip                                                   |
 
 校验（任选其一）：
 
 ```powershell
-Get-FileHash artifacts/dshpet-dshwe-0.4.1.tgz -Algorithm SHA256
-# 期望：e85295042c7251b25efafd3f5f9971767493649f2e075c8f28440a123a7c9b57
+Get-FileHash artifacts/dshpet-dshwe-0.4.2.tgz -Algorithm SHA256
+# 期望：5630b4f3532c87bb480a4a8d15e78a2e4d61c8a9e917ff8bb992593205e6da9e
 ```
 
 ```bash
-sha256sum -c dshpet-dshwe-0.4.1.tgz.sha256
+sha256sum -c dshpet-dshwe-0.4.2.tgz.sha256
 ```
 
 ## 安装
 
 ```bash
 # 方式一：本地 tgz 直接装进隔离目录（--config.node-linker=hoisted = DSH profile 实际配置）
-pnpm add file:./dshpet-dshwe-0.4.1.tgz --config.node-linker=hoisted
+pnpm add file:./dshpet-dshwe-0.4.2.tgz --config.node-linker=hoisted
 
 # 方式二：GitHub Release 资产（tag 建好后）
-pnpm add https://github.com/Fish-under-sea/dshpet-dshwe/releases/download/v0.4.1/dshpet-dshwe-0.4.1.tgz --config.node-linker=hoisted
+pnpm add https://github.com/Fish-under-sea/dshpet-dshwe/releases/download/v0.4.2/dshpet-dshwe-0.4.2.tgz --config.node-linker=hoisted
 ```
 
 装入后由 DSH 依据包内 `cordis.patch.yml`（`dsh.bundle.patch`）自动进层栈；宿主入口 `lib/index.js`，浏览器半侧 `./lib/client.js`。
@@ -41,16 +41,16 @@ pnpm add https://github.com/Fish-under-sea/dshpet-dshwe/releases/download/v0.4.1
 | 维度          | 要求                                                                                                                                                                                                                                                                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Node.js       | `>=22.12.0`                                                                                                                                                                                                                                                                                                                           |
-| DSH 版本      | >=0.2.2-rc.3（已声明 compatible：0.2.2-rc.3 / 0.2.2-rc.4 / 0.2.2-rc.5）                                                                                                                                                                                                                                                               |
+| DSH 版本      | >=0.2.2-rc.4（已声明 compatible：0.2.2-rc.4 / 0.2.2-rc.5 / 0.2.3-alpha.2）                                                                                                                                                                                                                                                            |
 | 宿主内置 peer | @deepseek-ai/cordis、@deepseek-ai/dsh-agent-default-model、@deepseek-ai/dsh-client-connection、@deepseek-ai/dsh-client-ui-primitives、@deepseek-ai/dsh-client-ui-slots、@deepseek-ai/dsh-commands、@deepseek-ai/dsh-credentials、@deepseek-ai/dsh-home-paths、@deepseek-ai/dsh-host-webserver、@deepseek-ai/dsh-llm、react、react-dom |
 
 DSH 逐版本声明：
 
-| DSH 版本   | 状态       |
-| ---------- | ---------- |
-| 0.2.2-rc.3 | compatible |
-| 0.2.2-rc.4 | compatible |
-| 0.2.2-rc.5 | compatible |
+| DSH 版本      | 状态       |
+| ------------- | ---------- |
+| 0.2.2-rc.4    | compatible |
+| 0.2.2-rc.5    | compatible |
+| 0.2.3-alpha.2 | compatible |
 
 ## 发布包 files 白名单
 
@@ -84,13 +84,13 @@ cordis.patch.yml
 4. 不含嵌套 `tgz`/`tar.gz`、`.git`、`dist-app`、`.DS_Store`，无绝对路径 / `..`。
 
 ```bash
-node scripts/release-check.mjs artifacts/dshpet-dshwe-0.4.1.tgz
+node scripts/release-check.mjs artifacts/dshpet-dshwe-0.4.2.tgz
 ```
 
 ## 安装验收（`scripts/release-install-check.mjs`）
 
 ```bash
-node scripts/release-install-check.mjs artifacts/dshpet-dshwe-0.4.1.tgz
+node scripts/release-install-check.mjs artifacts/dshpet-dshwe-0.4.2.tgz
 ```
 
 - 用 `pnpm add file:<tgz> --config.node-linker=hoisted` 装进临时隔离目录，再 `import('dshpet-dshwe')` 校验入口导出 `apply/inject/name`。
